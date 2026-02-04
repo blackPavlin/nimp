@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { FilterTypes } from './types.js';
+import { FILTER_TYPE } from './constants.js';
 import { paethPredictor } from './paeth.js';
 
 /*
@@ -17,7 +17,7 @@ import { paethPredictor } from './paeth.js';
  * @param bytesPerLine {number}
  * @returns {Buffer[]}
  */
-export function unFilter(
+export function unfilter(
 	buffer: Buffer<ArrayBuffer>,
 	bytesPerPixel: number,
 	bytesPerLine: number,
@@ -29,20 +29,20 @@ export function unFilter(
 		const line = buffer.subarray(offset + 1, offset + bytesPerLine);
 
 		switch (buffer.readUInt8(offset)) {
-		case FilterTypes.None:
+		case FILTER_TYPE.None:
 			// No-op
 			break;
-		case FilterTypes.Sub:
+		case FILTER_TYPE.Sub:
 			for (let i = bytesPerPixel; i < line.length; i += 1) {
 				line[i] += line[i - bytesPerPixel];
 			}
 			break;
-		case FilterTypes.Up:
+		case FILTER_TYPE.Up:
 			for (let i = 0; i < line.length; i += 1) {
 				line[i] += previousLine[i];
 			}
 			break;
-		case FilterTypes.Average:
+		case FILTER_TYPE.Average:
 			for (let i = 0; i < bytesPerPixel; i += 1) {
 				line[i] += previousLine[i] >> 1;
 			}
@@ -51,7 +51,7 @@ export function unFilter(
 				line[i] += (line[i - bytesPerPixel] + previousLine[i]) >> 1;
 			}
 			break;
-		case FilterTypes.Paeth:
+		case FILTER_TYPE.Paeth:
 			for (let i = 0; i < bytesPerPixel; i += 1) {
 				line[i] += previousLine[i];
 			}

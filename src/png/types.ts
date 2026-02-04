@@ -1,21 +1,4 @@
-/**
- * Filter types
- * @see https://www.w3.org/TR/PNG/#9Filter-types
- */
-export const enum FilterTypes {
-	None = 0,
-	Sub = 1,
-	Up = 2,
-	Average = 3,
-	Paeth = 4,
-}
-
-export interface InterlaceScan {
-	xFactor: number;
-	yFactor: number;
-	xOffset: number;
-	yOffset: number;
-}
+import { FILTER_TYPE } from './constants.js';
 
 export type BitDepth = 1 | 2 | 4 | 8 | 16;
 export type Channels = 1 | 2 | 3 | 4;
@@ -46,7 +29,7 @@ export interface Chromaticities {
 	};
 }
 
-export interface PhisicalDimensions {
+export interface PhysicalDimensions {
 	pixelPerUnitX: number;
 	pixelPerUnitY: number;
 	unitSpecifier: 0 | 1;
@@ -63,11 +46,11 @@ interface BaseEncoderOptions {
 	width: number;
 	height: number;
 	bitmap: Buffer;
-	filterType?: FilterTypes;
+	filterType?: FILTER_TYPE;
 	interlaceMethod?: 0 | 1;
 }
 
-type EncodeGrayscaleOptios = BaseEncoderOptions & {
+type EncodeGrayscaleOptions = BaseEncoderOptions & {
 	colorType: 0;
 	bitDepth?: BitDepth;
 };
@@ -93,7 +76,7 @@ type EncodeTrueColorAlpha = BaseEncoderOptions & {
 };
 
 export type EncodePNGOptions =
-	| EncodeGrayscaleOptios
+	| EncodeGrayscaleOptions
 	| EncodeTrueColorOptions
 	| EncodeIndexedColorOptions
 	| EncodeGrayscaleAlphaOptions

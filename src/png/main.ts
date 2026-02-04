@@ -1,15 +1,13 @@
-import zlib from 'node:zlib';
 import { Buffer } from 'node:buffer';
-import { PNG_SIGNATURE, CHUNK_TYPE, COLOR_TYPE, INTERLACING, Interlacing } from './constants.js';
-import { BitDepth, Channels, FilterTypes } from './types.js';
+import { crc32, inflateSync } from 'node:zlib';
+import { PNG_SIGNATURE, CHUNK_TYPE, COLOR_TYPE, INTERLACE, FILTER_TYPE, Interlacing } from './constants.js';
+import type { BitDepth, Channels } from './types.js';
 import { paethPredictor } from './paeth.js';
 
-export interface PngDecoderOptions {}
-
 export class PngDecoder {
-	constructor(buffer: Buffer, options?: PngDecoderOptions) {
-		if (buffer.length < 8 || !PngDecoder.isPNG(buffer)) {
-			throw new Error('Not a PNG file');
+	constructor(buffer: Buffer<ArrayBuffer>) {
+		if (buffer.length < PNG_SIGNATURE.length || !PngDecoder.isPNG(buffer)) {
+			throw new Error('not a PNG file');
 		}
 
 		for (let offset = 8; offset < buffer.length; offset += 4) {
@@ -32,8 +30,6 @@ export class PngDecoder {
 			case CHUNK_TYPE.IEND:
 				this.parseIEND(chunk.subarray(4));
 				break;
-			default:
-				continue;
 			}
 
 			if (!PngDecoder.verifyChecksum(chunk, buffer.readUInt32BE(offset))) {
@@ -45,9 +41,9 @@ export class PngDecoder {
 			throw new Error('Missing IDAT chunks');
 		}
 
-		const inflatedIDAT = zlib.inflateSync(this.bitmap);
+		const inflatedIDAT = inflateSync(this.bitmap);
 
-		if (this.interlaceMethod === INTERLACING.None) {
+		if (this.interlaceMethod === INTERLACE.None) {
 			this.bitmap = this.decodeImagePass(inflatedIDAT, this.width, this.height);
 		} else {
 			this.bitmap = Buffer.alloc(this.height * this.width * 4);
@@ -73,12 +69,12 @@ export class PngDecoder {
 		}
 	}
 
-	public static isPNG(buffer: Buffer): boolean {
+	public static isPNG(buffer: Buffer<ArrayBuffer>): boolean {
 		return PNG_SIGNATURE.compare(buffer, 0, 8) === 0;
 	}
 
-	private static verifyChecksum(chunk: Buffer, checksum: number): boolean {
-		return zlib.crc32(chunk) === checksum;
+	private static verifyChecksum(buffer: Buffer<ArrayBuffer>, checksum: number): boolean {
+		return crc32(buffer) === checksum;
 	}
 
 	public width = 0;
@@ -91,9 +87,9 @@ export class PngDecoder {
 
 	private channels!: Channels;
 
-	public interlaceMethod!: INTERLACING;
+	public interlaceMethod!: INTERLACE;
 
-	public bitmap: Buffer = Buffer.alloc(0);
+	public bitmap: Buffer<ArrayBuffer> = Buffer.alloc(0);
 
 	private parseIHDR(chunk: Buffer): void {
 		if (chunk.length !== 13) {
@@ -162,21 +158,20 @@ export class PngDecoder {
 		}
 
 		if (chunk.readUInt8(10) !== 0) {
-			throw new Error(`Unsupported compression method: ${chunk.readUInt8(10)}`);
+			throw new Error('unsupported compression method');
 		}
 
 		if (chunk.readUInt8(11) !== 0) {
-			throw new Error(`Unsupported filter method: ${chunk.readUInt8(11)}`);
+			throw new Error('unsupported filter method');
 		}
 
-		this.interlaceMethod = chunk.readUInt8(12) as INTERLACING;
+		const interlaceMethod = chunk.readUInt8(12);
 
-		if (
-			this.interlaceMethod !== INTERLACING.None &&
-			this.interlaceMethod !== INTERLACING.Adam7
-		) {
-			throw new Error(`Unsupported interlace method: ${this.interlaceMethod as number}`);
+		if (interlaceMethod !== INTERLACE.None && interlaceMethod !== INTERLACE.Adam7) {
+			throw new Error('invalid interlace method');
 		}
+
+		this.interlaceMethod = interlaceMethod;
 	}
 
 	private palette?: Buffer[];
@@ -185,27 +180,26 @@ export class PngDecoder {
 		const paletteEntries = chunk.length / 3;
 
 		if (
-			chunk.length % 3 !== 0 ||
-			paletteEntries <= 0 ||
-			paletteEntries > 256 ||
-			paletteEntries > 1 << this.bitDepth
+			chunk.length % 3 !== 0 || paletteEntries <= 0 ||
+			paletteEntries > 256 || paletteEntries > 1 << this.bitDepth
 		) {
-			throw new Error(`Bad PLTE length: ${chunk.length}`);
+			throw new Error('invalid PLTE length');
 		}
 
 		switch (this.colorType) {
 		case COLOR_TYPE.IndexedColor:
-			this.palette = new Array<Buffer>(paletteEntries);
-			for (let i = 0, k = 0; i < chunk.length; i += 3, k += 1) {
+			this.palette = new Array<Buffer<ArrayBuffer>>(paletteEntries);
+
+			for (let i = 0, k = 0; i < length; i += 3, k += 1) {
 				this.palette[k] = Buffer.of(chunk[i], chunk[i + 1], chunk[i + 2], 0xff);
 			}
 			break;
 		case COLOR_TYPE.TrueColor:
 		case COLOR_TYPE.TrueColorAlpha:
 			// Ignore PLTE for color types TrueColor and TrueColorAlpha
-			break;
+			break;	
 		default:
-			throw new Error(`PLTE, color type (${this.colorType}) mismatch`);
+			throw new Error('PLTE, color type mismatch');
 		}
 	}
 
@@ -278,7 +272,7 @@ export class PngDecoder {
 		}
 	}
 
-	private decodeImagePass(buffer: Buffer, width: number, height: number): Buffer {
+	private decodeImagePass(buffer: Buffer, width: number, height: number): Buffer<ArrayBuffer> {
 		const unfiltered = this.unfilter(buffer, width, height);
 		const scaled = this.scaleBitDepth(unfiltered, width, height);
 		return this.convertToRGBA(scaled, width, height);
@@ -298,7 +292,7 @@ export class PngDecoder {
 		}
 	}
 
-	private unfilter(buffer: Buffer, width: number, height: number): Buffer {
+	private unfilter(buffer: Buffer, width: number, height: number): Buffer<ArrayBuffer> {
 		const bitsPerPixel = this.channels * this.bitDepth;
 		const bytesPerPixel = (bitsPerPixel + 7) >> 3;
 		const bytesPerLine = (bitsPerPixel * width + 7) >> 3;
@@ -312,19 +306,19 @@ export class PngDecoder {
 			const currentLine = buffer.subarray(offset + 1, offset + bytesPerRow);
 
 			switch (buffer.readUInt8(offset)) {
-			case FilterTypes.None:
+			case FILTER_TYPE.None:
 				break;
-			case FilterTypes.Sub:
+			case FILTER_TYPE.Sub:
 				for (let i = bytesPerPixel; i < currentLine.length; i += 1) {
 					currentLine[i] += currentLine[i - bytesPerPixel];
 				}
 				break;
-			case FilterTypes.Up:
+			case FILTER_TYPE.Up:
 				for (let i = 0; i < currentLine.length; i += 1) {
 					currentLine[i] += previousLine[i];
 				}
 				break;
-			case FilterTypes.Average:
+			case FILTER_TYPE.Average:
 				for (let i = 0; i < bytesPerPixel; i += 1) {
 					currentLine[i] += previousLine[i] >> 1;
 				}
@@ -332,7 +326,7 @@ export class PngDecoder {
 					currentLine[i] += (currentLine[i - bytesPerPixel] + previousLine[i]) >> 1;
 				}
 				break;
-			case FilterTypes.Paeth:
+			case FILTER_TYPE.Paeth:
 				for (let i = 0; i < bytesPerPixel; i += 1) {
 					currentLine[i] += previousLine[i];
 				}
@@ -355,7 +349,7 @@ export class PngDecoder {
 		return chunk;
 	}
 
-	private scaleBitDepth(buffer: Buffer, width: number, heigth: number): Buffer {
+	private scaleBitDepth(buffer: Buffer<ArrayBuffer>, width: number, heigth: number): Buffer<ArrayBuffer> {
 		if (this.bitDepth === 8) {
 			return buffer;
 		}
@@ -468,7 +462,7 @@ export class PngDecoder {
 		return chunk;
 	}
 
-	private convertToRGBA(buffer: Buffer, width: number, heigth: number): Buffer {
+	private convertToRGBA(buffer: Buffer<ArrayBuffer>, width: number, heigth: number): Buffer<ArrayBuffer> {
 		if (this.colorType === COLOR_TYPE.TrueColorAlpha) {
 			return buffer;
 		}

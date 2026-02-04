@@ -1,107 +1,110 @@
-import zlib from 'node:zlib';
 import { Buffer } from 'node:buffer';
-import { PNG_SIGNATURE, CHUNK_TYPE, COLOR_TYPE, INTERLACING, GammaFactor, ChromaticitiesFactor, Interlacing } from './constants.js';
-import {
+import { crc32, inflateSync } from 'node:zlib';
+import { PNG_SIGNATURE, CHUNK_TYPE, COLOR_TYPE, INTERLACE, GAMMA_FACTOR, CHROMATICITIES_FACTOR, Interlacing } from './constants.js';
+import type {
 	BitDepth,
 	Channels,
 	TextData,
 	Chromaticities,
-	PhisicalDimensions,
+	PhysicalDimensions,
 	SuggestedPalette,
 	IccProfile,
 } from './types.js';
 
-import { unFilter } from './unfilter.js';
-import { bitConverter } from './converter.js';
-import { normalize } from './bitmapper.js';
+import { unfilter } from './unfilter.js';
+import { convertBitDepth } from './converter.js';
+import { expandToRGBA } from './expand.js';
 
 export class PngDecoder {
 	constructor(buffer: Buffer<ArrayBuffer>) {
-		if (buffer.length < 8 || !PngDecoder.isPNG(buffer)) {
-			throw new Error('Not a PNG file');
+		if (buffer.length < PNG_SIGNATURE.length || !PngDecoder.isPNG(buffer)) {
+			throw new Error('not a PNG file');
 		}
 
-		for (let offset = 8; offset < buffer.length; offset += 4) {
+		for (let offset = PNG_SIGNATURE.length; offset < buffer.length; offset += 4) {
 			const length = buffer.readUInt32BE(offset);
-			const chunk = buffer.subarray((offset += 4), (offset += 4 + length));
+			const type = buffer.readUInt32BE(offset += 4);
 
-			switch (chunk.readUInt32BE()) {
-			// Critical chunks
+			offset += 4;
+
+			switch (type) {
 			case CHUNK_TYPE.IHDR:
-				this.parseIHDR(chunk.subarray(4));
+				this.parseIHDR(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.PLTE:
-				this.parsePLTE(chunk.subarray(4));
+				this.parsePLTE(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.tRNS:
-				this.parsetRNS(chunk.subarray(4));
-				break;
+				this.parsetRNS(buffer, offset, length);
+				break;	
 			case CHUNK_TYPE.IDAT:
-				this.parseIDAT(chunk.subarray(4));
+				this.parseIDAT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.IEND:
-				this.parseIEND(chunk.subarray(4));
+				this.parseIEND(buffer, offset, length);
 				break;
-			// Ancillary chunks
 			case CHUNK_TYPE.cHRM:
-				this.parsecHRM(chunk.subarray(4));
+				this.parsecHRM(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.gAMA:
-				this.parsegAMA(chunk.subarray(4));
+				this.parsegAMA(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.iCCP:
-				this.parseiCCP(chunk.subarray(4));
+				this.parseiCCP(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.sBIT:
-				this.parsesBIT(chunk.subarray(4));
+				this.parsesBIT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.sRGB:
-				this.parsesRGB(chunk.subarray(4));
+				this.parsesRGB(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.bKGD:
-				this.parsebKGD(chunk.subarray(4));
+				this.parsebKGD(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.hIST:
-				this.parsehIST(chunk.subarray(4));
+				this.parsehIST(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.pHYs:
-				this.parsepHYS(chunk.subarray(4));
+				this.parsepHYS(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.sPLT:
-				this.parsesPLT(chunk.subarray(4));
+				this.parsesPLT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.tEXt:
-				this.parsetEXT(chunk.subarray(4));
+				this.parsetEXT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.zTXt:
-				this.parsezTXT(chunk.subarray(4));
+				this.parsezTXT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.iTXt:
-				this.parseiTXT(chunk.subarray(4));
+				this.parseiTXT(buffer, offset, length);
 				break;
 			case CHUNK_TYPE.tIME:
-				this.parsetIME(chunk.subarray(4));
+				this.parsetIME(buffer, offset, length);
 				break;
-			default:
-				continue;
 			}
 
-			if (!PngDecoder.verifyChecksum(chunk, buffer.readUInt32BE(offset))) {
-				throw new Error('Invalid checksum');
+			offset -= 4;
+
+			const chunk = buffer.subarray(offset, offset += 4 + length);
+			const checksum = buffer.readUInt32BE(offset);
+
+			if (!PngDecoder.verifyChecksum(chunk, checksum)) {
+				throw new Error('invalid checksum');
 			}
 		}
 
 		// TODO: Add check chunk ordering
 
-		if (this.deflatedIDAT.length === 0) {
-			throw new Error('Missing IDAT chunks');
+		if (this.idatChunks.length === 0) {
+			throw new Error('missing IDAT chunks');
 		}
 
-		const inflatedIDAT = zlib.inflateSync(Buffer.concat(this.deflatedIDAT));
+		const inflatedIDAT = inflateSync(Buffer.concat(this.idatChunks));
 
-		if (this.interlaceMethod === INTERLACING.None) {
+		if (this.interlace === INTERLACE.None) {
 			this.bitmap = this.decodeImagePass(inflatedIDAT, this.width);
-		} else if (this.interlaceMethod === INTERLACING.Adam7) {
+		} else {
 			const bitsPerPixel = this.channels * this.bitDepth;
 
 			this.bitmap = Buffer.alloc(this.width * this.height * 4);
@@ -126,22 +129,22 @@ export class PngDecoder {
 		}
 	}
 
-	private decodeImagePass(inflatedData: Buffer<ArrayBuffer>, width: number): Buffer {
+	private decodeImagePass(buffer: Buffer<ArrayBuffer>, width: number): Buffer<ArrayBuffer> {
 		const bitsPerPixel = this.channels * this.bitDepth;
 		const bytesPerPixel = (bitsPerPixel + 7) >> 3;
 		// +1 byte filter type
 		const bytesPerLine = 1 + ((bitsPerPixel * width + 7) >> 3);
 
-		const unfilteredChunks = unFilter(inflatedData, bytesPerPixel, bytesPerLine);
+		const unfilteredChunks = unfilter(buffer, bytesPerPixel, bytesPerLine);
 
-		const convertedData = bitConverter(
+		const convertedData = convertBitDepth(
 			unfilteredChunks,
 			this.bitDepth,
 			width * this.channels,
 			this.colorType !== COLOR_TYPE.IndexedColor,
 		);
 
-		const normalizedData = normalize(
+		const normalizedData = expandToRGBA(
 			convertedData,
 			this.colorType,
 			this.transparent,
@@ -153,14 +156,15 @@ export class PngDecoder {
 
 	private mergeImagePass(image: Buffer, height: number, pass: number): void {
 		const p = Interlacing[pass];
+		const bytesPerRow = image.length / height;
 
 		for (let y = 0, s = 0; y < height; y += 1) {
 			const dBase = (y * p.yFactor + p.yOffset) * (this.width * 4) + p.xOffset * 4;
 
-			for (let x = 0; x < image.length / height; x += 4) {
+			for (let x = 0; x < bytesPerRow; x += 4) {
 				const d = dBase + x * p.xFactor;
 
-				image.subarray(s, (s += 4)).copy(this.bitmap, d);
+				image.copy(this.bitmap, d, s, s += 4);
 			}
 		}
 	}
@@ -169,22 +173,21 @@ export class PngDecoder {
 	 * @see https://www.w3.org/TR/2003/REC-PNG-20031110/#5PNG-file-signature
 	 * @param {Buffer} buffer
 	 */
-	public static isPNG(buffer: Buffer): boolean {
+	public static isPNG(buffer: Buffer<ArrayBuffer>): boolean {
 		return PNG_SIGNATURE.compare(buffer, 0, 8) === 0;
 	}
 
 	/**
-	 *
-	 * @param {Buffer} chunk
+	 * @param {Buffer} buffer
 	 * @param {number} checksum
 	 */
-	private static verifyChecksum(chunk: Buffer, checksum: number): boolean {
-		return zlib.crc32(chunk) === checksum;
+	private static verifyChecksum(buffer: Buffer<ArrayBuffer>, checksum: number): boolean {
+		return crc32(buffer) === checksum;
 	}
 
-	public width!: number;
+	public width = 0;
 
-	public height!: number;
+	public height = 0;
 
 	public bitDepth!: BitDepth;
 
@@ -192,217 +195,307 @@ export class PngDecoder {
 
 	private channels!: Channels;
 
-	public interlaceMethod!: INTERLACING;
+	private interlace!: INTERLACE;
 
-	public bitmap!: Buffer;
+	private palette?: Buffer<ArrayBuffer>[];
+
+	private transparent?: number[];
+
+	public bitmap = Buffer.alloc(0);
+
+	private idatChunks: Buffer<ArrayBuffer>[] = [];
+
+	public chromaticities?: Chromaticities;
+
+	public gamma?: number;
+
+	public iccProfile?: IccProfile;
+
+	public physicalDimensions?: PhysicalDimensions;
+
+	public suggestedPalette: SuggestedPalette = {};
+
+	public significantBits?: [number, number, number, number];
+
+	public sRGB?: number;
+
+	public background?: [number, number, number, number];
+
+	public histogram: number[] = [];
+
+	public time?: number;
+
+	public text: TextData[] = [];
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11IHDR
-	 * @param {Buffer} chunk
 	 */
-	private parseIHDR(chunk: Buffer): void {
-		if (chunk.length !== 13) {
-			throw new Error('Bad IHDR length');
+	private parseIHDR(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 13) {
+			throw new Error('invalid IHDR length');
 		}
 
-		this.width = chunk.readUInt32BE();
-		this.height = chunk.readUInt32BE(4);
+		this.width = buffer.readUInt32BE(offset);
+		this.height = buffer.readUInt32BE(offset + 4);
 
-		if (this.width <= 0 || this.height <= 0) {
-			throw new Error('Non-positive dimension');
+		if (this.width === 0 || this.height === 0) {
+			throw new Error('non-positive dimension')
 		}
 
-		this.bitDepth = chunk.readUInt8(8) as BitDepth;
+		const bitDepth = buffer.readUInt8(offset + 8);
+		const colorType = buffer.readUInt8(offset + 9)
 
-		if (
-			this.bitDepth !== 1 &&
-			this.bitDepth !== 2 &&
-			this.bitDepth !== 4 &&
-			this.bitDepth !== 8 &&
-			this.bitDepth !== 16
-		) {
-			throw new Error(`Bad bit depth: ${this.bitDepth as number}`);
-		}
-
-		this.colorType = chunk.readUInt8(9) as COLOR_TYPE;
-
-		switch (this.colorType) {
+		switch (colorType) {
 		case COLOR_TYPE.Grayscale:
-			this.channels = 1;
+			if (
+				bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 &&
+				bitDepth !== 8 && bitDepth !== 16
+			) {
+				throw new Error('invalid color type and bit depth');
+			}
+
+			this.channels = 1
 			break;
 		case COLOR_TYPE.TrueColor:
-			if (this.bitDepth !== 8 && this.bitDepth !== 16) {
-				throw new Error(
-					`Unsupported color type ${this.colorType} and bit depth ${this.bitDepth}`,
-				);
+			if (bitDepth !== 8 && bitDepth !== 16) {
+				throw new Error('invalid color type and bit depth');
 			}
+
 			this.channels = 3;
 			break;
 		case COLOR_TYPE.IndexedColor:
-			if (this.bitDepth === 16) {
-				throw new Error(
-					`Unsupported color type ${this.colorType} and bit depth ${this.bitDepth}`,
-				);
+			if (bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 && bitDepth !== 8) {
+				throw new Error('invalid color type and bit depth');
 			}
+
 			this.channels = 1;
 			break;
 		case COLOR_TYPE.GrayscaleAlpha:
-			if (this.bitDepth !== 8 && this.bitDepth !== 16) {
-				throw new Error(
-					`Unsupported color type ${this.colorType} and bit depth ${this.bitDepth}`,
-				);
+			if (bitDepth !== 8 && bitDepth !== 16) {
+				throw new Error('invalid color type and bit depth');
 			}
+
 			this.channels = 2;
 			break;
 		case COLOR_TYPE.TrueColorAlpha:
-			if (this.bitDepth !== 8 && this.bitDepth !== 16) {
-				throw new Error(
-					`Unsupported color type: ${this.colorType} and bit depth ${this.bitDepth}`,
-				);
+			if (bitDepth !== 8 && bitDepth !== 16) {
+				throw new Error('invalid color type and bit depth');
 			}
+
 			this.channels = 4;
 			break;
 		default:
-			throw new Error(`Bad color type: ${this.colorType as number}`);
+			throw new Error('invalid color type');
 		}
 
-		if (chunk.readUInt8(10) !== 0) {
-			throw new Error(`Unsupported compression method: ${chunk.readUInt8(10)}`);
+		this.bitDepth = bitDepth;
+		this.colorType = colorType;
+
+		if (buffer.readUInt8(offset + 10) !== 0) {
+			throw new Error('unsupported compression method');
 		}
 
-		if (chunk.readUInt8(11) !== 0) {
-			throw new Error(`Unsupported filter method: ${chunk.readUInt8(11)}`);
+		if (buffer.readUInt8(offset + 11) !== 0) {
+			throw new Error('unsupported filter method');
 		}
 
-		this.interlaceMethod = chunk.readUInt8(12) as INTERLACING;
+		const interlace = buffer.readUInt8(offset + 12);
 
-		if (
-			this.interlaceMethod !== INTERLACING.None &&
-			this.interlaceMethod !== INTERLACING.Adam7
-		) {
-			throw new Error(`Unsupported interlace method: ${this.interlaceMethod as number}`);
+		if (interlace !== INTERLACE.None && interlace !== INTERLACE.Adam7) {
+			throw new Error('invalid interlace method');
+		}
+
+		this.interlace = interlace;
+	}
+
+	/**
+	 * @see https://www.w3.org/TR/PNG/#11tRNS
+	 */
+	private parsetRNS(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		switch (this.colorType) {
+		case COLOR_TYPE.Grayscale:
+			if (length !== 2) {
+				throw new Error('invalid tRNS length');
+			}
+
+			this.transparent = [buffer.readUInt16BE(offset)];
+
+			switch (this.bitDepth) {
+			case 1:
+				this.transparent[0] *= 0xff;
+				break;
+			case 2:
+				this.transparent[0] *= 0x55;
+				break;
+			case 4:
+				this.transparent[0] *= 0x11;
+				break;
+			case 16:
+				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
+				break;
+			}
+			break;
+		case COLOR_TYPE.TrueColor:
+			if (length !== 6) {
+				throw new Error('invalid tRNS length');
+			}
+
+			this.transparent = [
+				buffer.readUInt16BE(offset + 0),
+				buffer.readUInt16BE(offset + 2),
+				buffer.readUInt16BE(offset + 4),
+			];
+
+			if (this.bitDepth === 16) {
+				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
+				this.transparent[1] = (this.transparent[1] / 0x101 + 0.5) | 0;
+				this.transparent[2] = (this.transparent[2] / 0x101 + 0.5) | 0;
+			}
+			break;
+		case COLOR_TYPE.IndexedColor:
+			if (!this.palette) {
+				throw new Error('missing palette');
+			}
+
+			if (length > 256 || length > this.palette.length) {
+				throw new Error('invalid tRNS length');
+			}
+
+			for (let i = 0; i < length; i += 1) {
+				this.palette[i][3] = buffer[offset + i];
+			}
+			break;	
+		default:
+			throw new Error('tRNS, color type mismatch');
 		}
 	}
 
-	public palette?: Buffer[];
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11PLTE
-	 * @param {Buffer} chunk
 	 */
-	private parsePLTE(chunk: Buffer): void {
-		const paletteEntries = chunk.length / 3;
+	private parsePLTE(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const paletteEntries = length / 3;
 
 		if (
-			chunk.length % 3 !== 0 ||
-			paletteEntries <= 0 ||
-			paletteEntries > 256 ||
-			paletteEntries > 1 << this.bitDepth
+			length % 3 !== 0 || paletteEntries <= 0 ||
+			paletteEntries > 256 || paletteEntries > 1 << this.bitDepth
 		) {
-			throw new Error('Bad PLTE length');
+			throw new Error('invalid PLTE length');
 		}
 
 		switch (this.colorType) {
 		case COLOR_TYPE.IndexedColor:
-			this.palette = [];
+			this.palette = new Array<Buffer<ArrayBuffer>>(paletteEntries);
 
-			// TODO: Use chunk.subarray(i, i + 3);
-			for (let i = 0; i < chunk.length; i += 3) {
-				this.palette.push(Buffer.of(chunk[i], chunk[i + 1], chunk[i + 2], 0xff));
+			for (let i = 0, k = 0; i < length; i += 3, k += 1) {
+				this.palette[k] = Buffer.from([
+					buffer[offset + i],
+					buffer[offset + i + 1],
+					buffer[offset + i + 2],
+					0xff,
+				]);
 			}
 			break;
 		case COLOR_TYPE.TrueColor:
 		case COLOR_TYPE.TrueColorAlpha:
 			// Ignore PLTE for color types TrueColor and TrueColorAlpha
-			break;
+			break;	
 		default:
 			throw new Error('PLTE, color type mismatch');
 		}
 	}
 
-	public chromaticities?: Chromaticities;
+	/**
+	 * @see https://www.w3.org/TR/PNG/#11IDAT
+	 */
+	private parseIDAT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		this.idatChunks.push(buffer.subarray(offset, offset + length));
+	}
+
+	/**
+	 * @see https://www.w3.org/TR/PNG/#11IEND
+	 */
+	private parseIEND(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 0) {
+			throw new Error('invalid IEND length');
+		}
+	}
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11cHRM
-	 * @param {Buffer} chunk
 	 */
-	private parsecHRM(chunk: Buffer): void {
-		if (chunk.length !== 32) {
-			throw new Error('Bad cHRM length');
+	private parsecHRM(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 32) {
+			throw new Error('invalid cHRM length');
 		}
 
 		this.chromaticities = {
 			white: {
-				x: chunk.readUInt32BE(0) / ChromaticitiesFactor,
-				y: chunk.readUInt32BE(4) / ChromaticitiesFactor,
+				x: buffer.readUInt32BE(offset + 0) / CHROMATICITIES_FACTOR,
+				y: buffer.readUInt32BE(offset + 4) / CHROMATICITIES_FACTOR,
 			},
 			red: {
-				x: chunk.readUInt32BE(8) / ChromaticitiesFactor,
-				y: chunk.readUInt32BE(12) / ChromaticitiesFactor,
+				x: buffer.readUInt32BE(offset + 8) / CHROMATICITIES_FACTOR,
+				y: buffer.readUInt32BE(offset + 12) / CHROMATICITIES_FACTOR,
 			},
 			green: {
-				x: chunk.readUInt32BE(16) / ChromaticitiesFactor,
-				y: chunk.readUInt32BE(20) / ChromaticitiesFactor,
+				x: buffer.readUInt32BE(offset + 16) / CHROMATICITIES_FACTOR,
+				y: buffer.readUInt32BE(offset + 20) / CHROMATICITIES_FACTOR,
 			},
 			blue: {
-				x: chunk.readUInt32BE(24) / ChromaticitiesFactor,
-				y: chunk.readUInt32BE(28) / ChromaticitiesFactor,
+				x: buffer.readUInt32BE(offset + 24) / CHROMATICITIES_FACTOR,
+				y: buffer.readUInt32BE(offset + 28) / CHROMATICITIES_FACTOR,
 			},
 		};
 	}
 
-	public gamma?: number;
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11gAMA
-	 * @param {Buffer} chunk
 	 */
-	private parsegAMA(chunk: Buffer): void {
-		this.gamma = chunk.readUInt32BE() / GammaFactor;
-	}
+	private parsegAMA(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 4) {
+			throw new Error('invalid gAMA length');
+		}
 
-	public iccProfile?: IccProfile;
+		this.gamma = buffer.readUInt32BE(offset) / GAMMA_FACTOR;
+	}
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11iCCP
-	 * @param {Buffer} chunk
 	 */
-	private parseiCCP(chunk: Buffer): void {
-		if (this.sRGB) {
+	private parseiCCP(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (this.sRGB !== undefined) {
 			throw new Error();
 		}
 
+		const chunk = buffer.subarray(offset, offset + length);
 		const separator = chunk.indexOf(0x00);
 		const name = chunk.toString('latin1', 0, separator);
 
-		const compressionMethod = chunk.readUInt8(separator + 1);
-		if (compressionMethod !== 0) {
-			throw new Error(`Bad compression method iccp: ${compressionMethod}`);
+		if (chunk.readUInt8(separator + 1) !== 0) {
+			throw new Error('invalid iCCP compression method');
 		}
 
 		this.iccProfile = {
 			name,
-			profile: zlib.inflateSync(chunk.subarray(separator + 2)),
+			profile: inflateSync(chunk.subarray(separator + 2)),
 		};
 	}
 
-	public physicalDimensions?: PhisicalDimensions;
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11pHYs
-	 * @param {Buffer} chunk
 	 */
-	private parsepHYS(chunk: Buffer): void {
-		if (chunk.length !== 9) {
-			throw new Error('Bad pHYs length');
+	private parsepHYS(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 9) {
+			throw new Error('invalid pHYs length');
 		}
 
-		const pixelPerUnitX = chunk.readUInt32BE(0);
-		const pixelPerUnitY = chunk.readUInt32BE(4);
-		const unitSpecifier = chunk.readUInt8(8);
+		const pixelPerUnitX = buffer.readUInt32BE(offset + 0);
+		const pixelPerUnitY = buffer.readUInt32BE(offset + 4);
+		const unitSpecifier = buffer.readUInt8(offset + 8);
 
 		if (unitSpecifier !== 0 && unitSpecifier !== 1) {
-			throw new Error('Bad unit specifier');
+			throw new Error('invalid pHYs unit specifier');
 		}
 
 		this.physicalDimensions = {
@@ -412,22 +505,19 @@ export class PngDecoder {
 		};
 	}
 
-	public suggestedPalette: SuggestedPalette = {};
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11sPLT
-	 * @param {Buffer} chunk
 	 */
-	private parsesPLT(chunk: Buffer) {
+	private parsesPLT(buffer: Buffer<ArrayBuffer>, offset: number, length: number) {
+		const chunk = buffer.subarray(offset, offset + length);
 		const separator = chunk.indexOf(0x00);
 		const name = chunk.toString('latin1', 0, separator);
 		const depth = chunk.readUInt8(separator + 1);
 
-		// TODO: Проверка depth
-
 		const palette: [number, number, number, number, number][] = [];
 
-		if (depth === 8) {
+		switch (depth) {
+		case 8:
 			for (let i = separator + 2; i < chunk.length; i += 6) {
 				palette.push([
 					chunk.readUInt8(i + 0),
@@ -437,9 +527,8 @@ export class PngDecoder {
 					chunk.readUInt16BE(i + 4),
 				]);
 			}
-		}
-
-		if (depth === 16) {
+			break;
+		case 16:
 			for (let i = separator + 2; i < chunk.length; i += 10) {
 				palette.push([
 					chunk.readUInt16BE(i + 0),
@@ -449,75 +538,73 @@ export class PngDecoder {
 					chunk.readUInt16BE(i + 8),
 				]);
 			}
+			break;
+		default:
+			throw new Error('invalid sPLT depth');
 		}
 
 		this.suggestedPalette[name] = palette;
 	}
 
-	public significantBits?: [number, number, number, number];
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11sBIT
-	 * @param {Buffer} chunk
 	 */
-	private parsesBIT(chunk: Buffer): void {
-		if (this.colorType === COLOR_TYPE.Grayscale) {
-			const sBit = chunk.readUInt8();
-			this.significantBits = [sBit, sBit, sBit, this.bitDepth];
-		}
+	private parsesBIT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const sBit = buffer.readUInt8(offset);
 
-		if (this.colorType === COLOR_TYPE.TrueColor || this.colorType === COLOR_TYPE.IndexedColor) {
+		switch (this.colorType) {
+		case COLOR_TYPE.Grayscale:
+			this.significantBits = [sBit, sBit, sBit, this.bitDepth];
+			break;
+		case COLOR_TYPE.TrueColor:
+		case COLOR_TYPE.IndexedColor:
 			this.significantBits = [
-				chunk.readUInt8(0),
-				chunk.readUInt8(1),
-				chunk.readUInt8(2),
+				sBit,
+				buffer.readUInt8(offset + 1),
+				buffer.readUInt8(offset + 2),
 				this.bitDepth,
 			];
-		}
-
-		if (this.colorType === COLOR_TYPE.GrayscaleAlpha) {
-			const sBit = chunk.readUInt8();
-			this.significantBits = [sBit, sBit, sBit, chunk.readUInt8(1)];
-		}
-
-		if (this.colorType === COLOR_TYPE.TrueColorAlpha) {
+			break;
+		case COLOR_TYPE.GrayscaleAlpha:
+			this.significantBits = [sBit, sBit, sBit, buffer.readUInt8(offset + 1)];
+			break;
+		case COLOR_TYPE.TrueColorAlpha:
 			this.significantBits = [
-				chunk.readUInt8(0),
-				chunk.readUInt8(1),
-				chunk.readUInt8(2),
-				chunk.readUInt8(3),
+				sBit,
+				buffer.readUInt8(offset + 1),
+				buffer.readUInt8(offset + 2),
+				buffer.readUInt8(offset + 3),
 			];
+			break;	
 		}
 	}
 
-	public sRGB?: number;
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11sRGB
-	 * @param {Buffer} chunk
 	 */
-	private parsesRGB(chunk: Buffer): void {
+	private parsesRGB(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 1) {
+			throw new Error('invalid sRGB length');
+		}
+
 		if (this.iccProfile) {
 			throw new Error();
 		}
 
-		this.sRGB = chunk.readUInt8();
+		this.sRGB = buffer.readUInt8(offset);
 	}
-
-	public background?: [number, number, number, number];
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11bKGD
-	 * @param {Buffer} chunk
 	 */
-	private parsebKGD(chunk: Buffer): void {
+	private parsebKGD(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
 		switch (this.colorType) {
 		case COLOR_TYPE.Grayscale:
 		case COLOR_TYPE.GrayscaleAlpha:
 			this.background = [
-				chunk.readUInt16BE(),
-				chunk.readUInt16BE(),
-				chunk.readUInt16BE(),
+				buffer.readUInt16BE(offset),
+				buffer.readUInt16BE(offset),
+				buffer.readUInt16BE(offset),
 				0xff,
 			];
 
@@ -552,9 +639,9 @@ export class PngDecoder {
 		case COLOR_TYPE.TrueColor:
 		case COLOR_TYPE.TrueColorAlpha:
 			this.background = [
-				chunk.readUInt16BE(0),
-				chunk.readUInt16BE(2),
-				chunk.readUInt16BE(4),
+				buffer.readUInt16BE(offset + 0),
+				buffer.readUInt16BE(offset + 2),
+				buffer.readUInt16BE(offset + 4),
 				0xff,
 			];
 
@@ -566,14 +653,14 @@ export class PngDecoder {
 			break;
 		case COLOR_TYPE.IndexedColor:
 			if (!this.palette) {
-				throw new Error('Missing palette');
+				throw new Error('missing palette');
 			}
 
 			this.background = [
-				this.palette[chunk.readUInt8()][0],
-				this.palette[chunk.readUInt8()][1],
-				this.palette[chunk.readUInt8()][2],
-				this.palette[chunk.readUInt8()][3],
+				this.palette[buffer.readUInt8(offset)][0],
+				this.palette[buffer.readUInt8(offset)][1],
+				this.palette[buffer.readUInt8(offset)][2],
+				this.palette[buffer.readUInt8(offset)][3],
 			];
 			break;
 		default:
@@ -581,119 +668,47 @@ export class PngDecoder {
 		}
 	}
 
-	public histogram: number[] = [];
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11hIST
-	 * @param {Buffer} chunk
 	 */
-	private parsehIST(chunk: Buffer): void {
+	private parsehIST(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
 		if (!this.palette) {
-			throw new Error('Missing palette');
+			throw new Error('missing palette');
 		}
 
-		if (chunk.length % 2 !== 0 || this.palette.length !== chunk.length / 2) {
-			throw new Error('Bad histogram length');
+		if (length % 2 !== 0 || this.palette.length !== length / 2) {
+			throw new Error('invalid hIST length');
 		}
 
-		for (let i = 0; i < chunk.length; i += 2) {
-			this.histogram.push(chunk.readUInt16BE(i));
-		}
-	}
-
-	public transparent?: number[];
-
-	/**
-	 * @see https://www.w3.org/TR/PNG/#11tRNS
-	 * @param {Buffer} chunk
-	 */
-	private parsetRNS(chunk: Buffer): void {
-		switch (this.colorType) {
-		case COLOR_TYPE.Grayscale:
-			if (chunk.length !== 2) {
-				throw new Error('Bad tRNS length');
-			}
-
-			this.transparent = [chunk.readUInt16BE()];
-
-			switch (this.bitDepth) {
-			case 1:
-				this.transparent[0] *= 0xff;
-				break;
-			case 2:
-				this.transparent[0] *= 0x55;
-				break;
-			case 4:
-				this.transparent[0] *= 0x11;
-				break;
-			case 16:
-				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
-				break;
-			}
-			break;
-		case COLOR_TYPE.TrueColor:
-			if (chunk.length !== 6) {
-				throw new Error('Bad tRNS length');
-			}
-
-			this.transparent = [
-				chunk.readUInt16BE(0),
-				chunk.readUInt16BE(2),
-				chunk.readUInt16BE(4),
-			];
-
-			if (this.bitDepth === 16) {
-				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
-				this.transparent[1] = (this.transparent[1] / 0x101 + 0.5) | 0;
-				this.transparent[2] = (this.transparent[2] / 0x101 + 0.5) | 0;
-			}
-			break;
-		case COLOR_TYPE.IndexedColor:
-			if (!this.palette) {
-				throw new Error('Missing palette');
-			}
-
-			if (chunk.length > this.palette.length) {
-				throw new Error('Bad tRNS length');
-			}
-
-			for (let i = 0; i < chunk.length; i += 1) {
-				this.palette[i][3] = chunk[i];
-			}
-			break;
-		default:
-			throw new Error('tRNS, color type mismatch');
+		for (let i = 0; i < length; i += 2) {
+			this.histogram.push(buffer.readUInt16BE(offset + i));
 		}
 	}
-
-	public time?: number;
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11tIME
-	 * @param {Buffer} chunk
 	 */
-	private parsetIME(chunk: Buffer): void {
-		if (chunk.length !== 7) {
-			throw new Error('Bad tIME length');
+	private parsetIME(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		if (length !== 7) {
+			throw new Error('invalid tIME length');
 		}
 
 		this.time = Date.UTC(
-			chunk.readUInt16BE(),
-			chunk.readUInt8(2),
-			chunk.readUInt8(3),
-			chunk.readUInt8(4),
-			chunk.readUInt8(5),
-			chunk.readUInt8(6),
+			buffer.readUInt16BE(offset),
+			buffer.readUInt8(offset + 2) - 1,
+			buffer.readUInt8(offset + 3),
+			buffer.readUInt8(offset + 4),
+			buffer.readUInt8(offset + 5),
+			buffer.readUInt8(offset + 6),
 		);
 	}
 
-	public text: TextData[] = [];
-
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11iTXt
-	 * @param {Buffer} chunk
 	 */
-	private parseiTXT(chunk: Buffer): void {
+	private parseiTXT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const chunk = buffer.subarray(offset, offset + length);
+
 		const separator1 = chunk.indexOf(0x00);
 		const separator2 = chunk.indexOf(0x00, separator1 + 3);
 		const separator3 = chunk.indexOf(0x00, separator2 + 2);
@@ -705,55 +720,33 @@ export class PngDecoder {
 			text:
 				chunk[separator1 + 1] === 0x00
 					? chunk.toString('utf8', separator3 + 1)
-					: zlib.inflateSync(chunk.subarray(separator3 + 1)).toString('latin1'),
+					: inflateSync(chunk.subarray(separator3 + 1)).toString('utf8'),
 		});
 	}
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11tEXt
-	 * @param {Buffer} chunk
 	 */
-	private parsetEXT(chunk: Buffer): void {
+	private parsetEXT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const chunk = buffer.subarray(offset, offset + length);
 		const separator = chunk.indexOf(0x00);
 
 		this.text.push({
 			keyword: chunk.toString('utf8', 0, separator),
-			text: chunk.toString('utf8', separator + 1),
+			text: chunk.toString('latin1', separator + 1),
 		});
 	}
 
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11zTXt
-	 * @param {Buffer} chunk
 	 */
-	private parsezTXT(chunk: Buffer): void {
+	private parsezTXT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const chunk = buffer.subarray(offset, offset + length);
 		const separator = chunk.indexOf(0x00);
 
 		this.text.push({
 			keyword: chunk.toString('utf8', 0, separator),
-			text: zlib.inflateSync(chunk.subarray(separator + 2)).toString('latin1'),
+			text: inflateSync(chunk.subarray(separator + 2)).toString('latin1'),
 		});
-	}
-
-	private deflatedIDAT: Buffer[] = [];
-
-	/**
-	 * @see https://www.w3.org/TR/PNG/#11IDAT
-	 * @param {Buffer} chunk
-	 */
-	private parseIDAT(chunk: Buffer): void {
-		if (chunk.length !== 0) {
-			this.deflatedIDAT.push(chunk);
-		}
-	}
-
-	/**
-	 * @see https://www.w3.org/TR/PNG/#11IEND
-	 * @param {Buffer} chunk
-	 */
-	private parseIEND(chunk: Buffer): void {
-		if (chunk.length !== 0) {
-			throw new Error('Bad IEND length');
-		}
 	}
 }

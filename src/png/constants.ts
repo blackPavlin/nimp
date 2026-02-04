@@ -1,5 +1,4 @@
 import { Buffer } from 'node:buffer';
-import type { InterlaceScan } from './types.js';
 
 /**
  * PNG signature
@@ -49,14 +48,41 @@ export const enum COLOR_TYPE {
  * Interlace methods
  * @see https://www.w3.org/TR/PNG/#8InterlaceMethods
  */
-export const enum INTERLACING {
+export const enum INTERLACE {
 	None = 0,
 	Adam7 = 1,
 }
 
-export const GammaFactor = 100000;
+/**
+ * Filter types
+ * @see https://www.w3.org/TR/PNG/#9Filter-types
+ */
+export const enum FILTER_TYPE {
+	None = 0,
+	Sub = 1,
+	Up = 2,
+	Average = 3,
+	Paeth = 4,
+}
 
-export const ChromaticitiesFactor = 100000;
+/**
+ * Gamma factor
+ * @see https://www.w3.org/TR/png/#11gAMA
+ */
+export const GAMMA_FACTOR = 100_000;
+
+/**
+ * Chromaticities factor
+ * @see https://www.w3.org/TR/png/#11cHRM
+ */
+export const CHROMATICITIES_FACTOR = 100_000;
+
+export interface InterlaceScan {
+	xFactor: number;
+	yFactor: number;
+	xOffset: number;
+	yOffset: number;
+}
 
 export const Interlacing: InterlaceScan[] = [
 	{ xFactor: 8, yFactor: 8, xOffset: 0, yOffset: 0 },

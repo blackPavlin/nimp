@@ -5,11 +5,11 @@ import { COLOR_TYPE } from './constants.js';
  *
  * @param chunks {Buffer[]}
  * @param colorType {number}
- * @param transparent {number|undefuned}
- * @param palette {number[]|undefuned}
+ * @param transparent {number|undefined}
+ * @param palette {number[]|undefined}
  * @returns {Buffer[]}
  */
-export function normalize(
+export function expandToRGBA(
 	chunks: Buffer[],
 	colorType: COLOR_TYPE,
 	transparent?: number[],
@@ -18,13 +18,15 @@ export function normalize(
 	const buffers = new Array<Buffer>(chunks.length);
 
 	switch (colorType) {
-	case COLOR_TYPE.Grayscale:
+	case COLOR_TYPE.Grayscale: {
+		const transparentValue = transparent?.[0];
+
 		for (let i = 0; i < chunks.length; i += 1) {
 			const chunk = chunks[i];
 			const buffer = Buffer.alloc(chunk.length * 4);
 
 			for (let k = 0, j = 0; k < buffer.length; k += 4, j += 1) {
-				if (chunk[j] === transparent?.[0]) {
+				if (chunk[j] === transparentValue) {
 					continue;
 				}
 
@@ -37,17 +39,18 @@ export function normalize(
 			buffers[i] = buffer;
 		}
 		break;
-	case COLOR_TYPE.TrueColor:
+	}
+	case COLOR_TYPE.TrueColor: {
+		const t0 = transparent?.[0];
+		const t1 = transparent?.[1];
+		const t2 = transparent?.[2];
+
 		for (let i = 0; i < chunks.length; i += 1) {
 			const chunk = chunks[i];
 			const buffer = Buffer.alloc((chunk.length / 3) * 4);
 
 			for (let k = 0, j = 0; k < buffer.length; k += 4, j += 3) {
-				if (
-					chunk[j] === transparent?.[0] &&
-						chunk[j + 1] === transparent[1] &&
-						chunk[j + 2] === transparent[2]
-				) {
+				if (chunk[j] === t0 && chunk[j + 1] === t1 && chunk[j + 2] === t2) {
 					continue;
 				}
 
@@ -60,6 +63,7 @@ export function normalize(
 			buffers[i] = buffer;
 		}
 		break;
+	}
 	case COLOR_TYPE.IndexedColor:
 		if (!palette) {
 			throw new Error('Missing palette');
