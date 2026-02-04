@@ -6,9 +6,9 @@ import { PngDecoder } from '../../decoder.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Ancillary chunks', () => {
-	describe('Chroma chunk', () => {
-		it('w:0.3127,0.3290 r:0.64,0.33 g:0.30,0.60 b:0.15,0.06', () => {
+await describe('Ancillary chunks', async (): Promise<void> => {
+	await describe('Chroma chunk', async () => {
+		await it('w:0.3127,0.3290 r:0.64,0.33 g:0.30,0.60 b:0.15,0.06', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ccwn2c08.png'),
 			);
@@ -22,7 +22,7 @@ describe('Ancillary chunks', () => {
 			});
 		});
 
-		it('w:0.3127,0.3290 r:0.64,0.33 g:0.30,0.60 b:0.15,0.06', () => {
+		await it('w:0.3127,0.3290 r:0.64,0.33 g:0.30,0.60 b:0.15,0.06', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ccwn3p08.png'),
 			);
@@ -37,8 +37,8 @@ describe('Ancillary chunks', () => {
 		});
 	});
 
-	describe('Physical pixel dimensions', () => {
-		it('8x32 flat pixels', () => {
+	await describe('Physical pixel dimensions', async () => {
+		await it('8x32 flat pixels', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cdfn2c08.png'),
 			);
@@ -49,7 +49,7 @@ describe('Ancillary chunks', () => {
 			assert.strictEqual(png.physicalDimensions?.unitSpecifier, 0);
 		});
 
-		it('32x8 high pixels', () => {
+		await it('32x8 high pixels', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cdhn2c08.png'),
 			);
@@ -60,7 +60,7 @@ describe('Ancillary chunks', () => {
 			assert.strictEqual(png.physicalDimensions?.unitSpecifier, 0);
 		});
 
-		it('8x8 square pixels', () => {
+		await it('8x8 square pixels', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cdsn2c08.png'),
 			);
@@ -71,7 +71,7 @@ describe('Ancillary chunks', () => {
 			assert.strictEqual(png.physicalDimensions?.unitSpecifier, 0);
 		});
 
-		it('1000 pixels per 1 meter', () => {
+		await it('1000 pixels per 1 meter', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cdun2c08.png'),
 			);
@@ -83,8 +83,8 @@ describe('Ancillary chunks', () => {
 		});
 	});
 
-	describe('Histogram', () => {
-		it('15 colors', () => {
+	await describe('Histogram', async () => {
+		await it('15 colors', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ch1n3p04.png'),
 			);
@@ -93,7 +93,7 @@ describe('Ancillary chunks', () => {
 			assert.strictEqual(png.histogram.length, 15);
 		});
 
-		it('256 colors', () => {
+		await it('256 colors', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ch2n3p08.png'),
 			);
@@ -103,37 +103,37 @@ describe('Ancillary chunks', () => {
 		});
 	});
 
-	describe('Time chunk', () => {
-		it('modification time, 01-jan-2000 12:34:56', () => {
+	await describe('Time chunk', async () => {
+		await it('modification time, 01-jan-2000 12:34:56', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cm0n0g04.png'),
 			);
 			const png = new PngDecoder(image);
 
-			assert.deepStrictEqual(png.time, Date.UTC(2000, 1, 1, 12, 34, 56));
+			assert.deepStrictEqual(png.time, Date.UTC(2000, 0, 1, 12, 34, 56));
 		});
 
-		it('modification time, 01-jan-1970 00:00:00', () => {
+		await it('modification time, 01-jan-1970 00:00:00', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cm7n0g04.png'),
 			);
 			const png = new PngDecoder(image);
 
-			assert.deepStrictEqual(png.time, Date.UTC(1970, 1, 1, 0, 0, 0));
+			assert.deepStrictEqual(png.time, Date.UTC(1970, 0, 1, 0, 0, 0));
 		});
 
-		it('modification time, 31-dec-1999 23:59:59', () => {
+		await it('modification time, 31-dec-1999 23:59:59', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cm9n0g04.png'),
 			);
 			const png = new PngDecoder(image);
 
-			assert.deepStrictEqual(png.time, Date.UTC(1999, 12, 31, 23, 59, 59));
+			assert.deepStrictEqual(png.time, Date.UTC(1999, 11, 31, 23, 59, 59));
 		});
 	});
 
-	describe('Significant bits', () => {
-		it('color, 13 significant bits', () => {
+	await describe('Significant bits', async () => {
+		await it('color, 13 significant bits', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs3n2c16.png'),
 			);
@@ -142,7 +142,7 @@ describe('Ancillary chunks', () => {
 			assert.deepStrictEqual(png.significantBits, [13, 13, 13, 16]);
 		});
 
-		it('paletted, 3 significant bits', () => {
+		await it('paletted, 3 significant bits', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs3n3p08.png'),
 			);
@@ -151,7 +151,7 @@ describe('Ancillary chunks', () => {
 			assert.deepStrictEqual(png.significantBits, [3, 3, 3, 8]);
 		});
 
-		it('color, 5 significant bits', () => {
+		await it('color, 5 significant bits', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs5n2c08.png'),
 			);
@@ -160,7 +160,7 @@ describe('Ancillary chunks', () => {
 			assert.deepStrictEqual(png.significantBits, [5, 5, 5, 8]);
 		});
 
-		it('paletted, 5 significant bits', () => {
+		await it('paletted, 5 significant bits', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs5n3p08.png'),
 			);
@@ -169,7 +169,7 @@ describe('Ancillary chunks', () => {
 			assert.deepStrictEqual(png.significantBits, [5, 5, 5, 8]);
 		});
 
-		it('color, 8 significant bits (reference)', () => {
+		await it('color, 8 significant bits (reference)', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs8n2c08.png'),
 			);
@@ -178,7 +178,7 @@ describe('Ancillary chunks', () => {
 			assert.deepStrictEqual(png.significantBits, undefined);
 		});
 
-		it('paletted, 8 significant bits (reference)', () => {
+		await it('paletted, 8 significant bits (reference)', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cs8n3p08.png'),
 			);
@@ -188,8 +188,8 @@ describe('Ancillary chunks', () => {
 		});
 	});
 
-	describe('Text chunk', () => {
-		it('no textual data', (t: TestContext) => {
+	await describe('Text chunk', async () => {
+		await it('no textual data', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ct0n0g04.png'),
 			);
@@ -198,7 +198,7 @@ describe('Ancillary chunks', () => {
 			t.assert.strictEqual(png.text.length, 0);
 		});
 
-		it('with textual data', (t: TestContext) => {
+		await it('with textual data', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ct1n0g04.png'),
 			);
@@ -208,7 +208,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('with compressed textual data', (t: TestContext) => {
+		await it('with compressed textual data', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ctzn0g04.png'),
 			);
@@ -218,7 +218,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('UTF-8 international text - english', (t: TestContext) => {
+		await it('UTF-8 international text - english', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cten0g04.png'),
 			);
@@ -228,7 +228,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('UTF-8 international text - finnish', (t: TestContext) => {
+		await it('UTF-8 international text - finnish', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ctfn0g04.png'),
 			);
@@ -238,7 +238,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('UTF-8 international text - greek', (t: TestContext) => {
+		await it('UTF-8 international text - greek', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ctgn0g04.png'),
 			);
@@ -248,7 +248,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('UTF-8 international text - hindi', (t: TestContext) => {
+		await it('UTF-8 international text - hindi', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'cthn0g04.png'),
 			);
@@ -258,7 +258,7 @@ describe('Ancillary chunks', () => {
 			t.assert.snapshot(png.text);
 		});
 
-		it('UTF-8 international text - japanese', (t: TestContext) => {
+		await it('UTF-8 international text - japanese', (t: TestContext) => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'ctjn0g04.png'),
 			);
@@ -269,8 +269,8 @@ describe('Ancillary chunks', () => {
 		});
 	});
 
-	describe('Exif chunk', () => {
-		it.todo('chunk with jpeg exif data', () => {
+	await describe('Exif chunk', async (): Promise<void> => {
+		await it.skip('chunk with jpeg exif data', () => {
 			const image = fs.readFileSync(
 				path.join(testdataDir, 'ancillary-chunks', 'exif2c08.png'),
 			);

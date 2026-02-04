@@ -6,9 +6,9 @@ import { COLOR_TYPE } from '../../constants.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Odd sizes', () => {
-	describe('No interlacing', () => {
-		it('1x1 paletted file', (t: TestContext) => {
+await describe('Odd sizes', async () => {
+	await  describe('No interlacing', async () => {
+		await it('1x1 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's01n3p01.png'));
 			const png = new PngDecoder(image);
 
@@ -20,7 +20,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('2x2 paletted file', (t: TestContext) => {
+		await it('2x2 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's02n3p01.png'));
 			const png = new PngDecoder(image);
 
@@ -32,7 +32,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('3x3 paletted file', (t: TestContext) => {
+		await it('3x3 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's03n3p01.png'));
 			const png = new PngDecoder(image);
 
@@ -44,7 +44,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('4x4 paletted file', (t: TestContext) => {
+		await it('4x4 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's04n3p01.png'));
 			const png = new PngDecoder(image);
 
@@ -56,7 +56,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('5x5 paletted file', (t: TestContext) => {
+		await it('5x5 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's05n3p02.png'));
 			const png = new PngDecoder(image);
 
@@ -68,7 +68,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('6x6 paletted file', (t: TestContext) => {
+		await it('6x6 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's06n3p02.png'));
 			const png = new PngDecoder(image);
 
@@ -80,7 +80,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('7x7 paletted file', (t: TestContext) => {
+		await it('7x7 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's07n3p02.png'));
 			const png = new PngDecoder(image);
 
@@ -92,7 +92,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('8x8 paletted file', (t: TestContext) => {
+		await it('8x8 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's08n3p02.png'));
 			const png = new PngDecoder(image);
 
@@ -104,7 +104,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('9x9 paletted file', (t: TestContext) => {
+		await it('9x9 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's09n3p02.png'));
 			const png = new PngDecoder(image);
 
@@ -116,7 +116,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('32x32 paletted file', (t: TestContext) => {
+		await it('32x32 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's32n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -128,7 +128,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('33x33 paletted file', (t: TestContext) => {
+		await it('33x33 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's33n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -140,7 +140,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('34x34 paletted file', (t: TestContext) => {
+		await it('34x34 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's34n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -152,7 +152,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('35x35 paletted file', (t: TestContext) => {
+		await it('35x35 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's35n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -164,7 +164,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('36x36 paletted file', (t: TestContext) => {
+		await it('36x36 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's36n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -176,7 +176,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('37x37 paletted file', (t: TestContext) => {
+		await it('37x37 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's37n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -188,7 +188,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('38x38 paletted file', (t: TestContext) => {
+		await it('38x38 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's38n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -200,7 +200,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('39x39 paletted file', (t: TestContext) => {
+		await it('39x39 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's39n3p04.png'));
 			const png = new PngDecoder(image);
 
@@ -212,7 +212,7 @@ describe('Odd sizes', () => {
 			t.assert.snapshot(png.bitmap);
 		});
 
-		it('40x40 paletted file', (t: TestContext) => {
+		await it('40x40 paletted file', (t: TestContext) => {
 			const image = fs.readFileSync(path.join(testdataDir, 'odd-sizes', 's40n3p04.png'));
 			const png = new PngDecoder(image);
 

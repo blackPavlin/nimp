@@ -6,8 +6,8 @@ import { COLOR_TYPE } from '../../constants.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Zlib compression level', () => {
-	it('color, no interlacing, compression level 0 (none)', (t: TestContext) => {
+await describe('Zlib compression level', async () => {
+	await it('color, no interlacing, compression level 0 (none)', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'zlib-compression', 'z00n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -19,7 +19,7 @@ describe('Zlib compression level', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, compression level 3', (t: TestContext) => {
+	await it('color, no interlacing, compression level 3', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'zlib-compression', 'z03n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -31,7 +31,7 @@ describe('Zlib compression level', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, compression level 6 (default)', (t: TestContext) => {
+	await it('color, no interlacing, compression level 6 (default)', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'zlib-compression', 'z06n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -43,7 +43,7 @@ describe('Zlib compression level', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, compression level 9 (maximum)', (t: TestContext) => {
+	await it('color, no interlacing, compression level 9 (maximum)', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'zlib-compression', 'z09n2c08.png'));
 		const png = new PngDecoder(image);
 

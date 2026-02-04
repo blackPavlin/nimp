@@ -6,8 +6,8 @@ import { COLOR_TYPE } from '../../constants.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Image filtering', () => {
-	it('grayscale, no interlacing, filter-type 0', (t: TestContext) => {
+await describe('Image filtering', async () => {
+	await it('grayscale, no interlacing, filter-type 0', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f00n0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -19,7 +19,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, filter-type 0', (t: TestContext) => {
+	await it('color, no interlacing, filter-type 0', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f00n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -31,7 +31,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('grayscale, no interlacing, filter-type 1', (t: TestContext) => {
+	await it('grayscale, no interlacing, filter-type 1', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f01n0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -43,7 +43,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, filter-type 1', (t: TestContext) => {
+	await it('color, no interlacing, filter-type 1', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f01n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -55,7 +55,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('grayscale, no interlacing, filter-type 2', (t: TestContext) => {
+	await it('grayscale, no interlacing, filter-type 2', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f02n0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -67,7 +67,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, filter-type 2', (t: TestContext) => {
+	await it('color, no interlacing, filter-type 2', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f02n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -79,7 +79,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('grayscale, no interlacing, filter-type 3', (t: TestContext) => {
+	await it('grayscale, no interlacing, filter-type 3', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f03n0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -91,7 +91,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, filter-type 3', (t: TestContext) => {
+	await it('color, no interlacing, filter-type 3', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f03n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -103,7 +103,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('grayscale, no interlacing, filter-type 4', (t: TestContext) => {
+	await it('grayscale, no interlacing, filter-type 4', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f04n0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -115,7 +115,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('color, no interlacing, filter-type 4', (t: TestContext) => {
+	await it('color, no interlacing, filter-type 4', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f04n2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -127,7 +127,7 @@ describe('Image filtering', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('bit-depth 4, filter changing per scanline', (t: TestContext) => {
+	await it('bit-depth 4, filter changing per scanline', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f99n0g04.png'));
 		const png = new PngDecoder(image);
 

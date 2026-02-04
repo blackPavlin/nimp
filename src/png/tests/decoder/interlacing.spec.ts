@@ -6,8 +6,8 @@ import { COLOR_TYPE } from '../../constants.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Interlacing', () => {
-	it('black & white', (t: TestContext) => {
+await describe('Interlacing', async () => {
+	await it('black & white', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi0g01.png'));
 		const png = new PngDecoder(image);
 
@@ -19,7 +19,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('2 bit (4 level) grayscale', (t: TestContext) => {
+	await it('2 bit (4 level) grayscale', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi0g02.png'));
 		const png = new PngDecoder(image);
 
@@ -31,7 +31,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('4 bit (16 level) grayscale', (t: TestContext) => {
+	await it('4 bit (16 level) grayscale', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi0g04.png'));
 		const png = new PngDecoder(image);
 
@@ -43,7 +43,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('8 bit (256 level) grayscale', (t: TestContext) => {
+	await it('8 bit (256 level) grayscale', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi0g08.png'));
 		const png = new PngDecoder(image);
 
@@ -55,7 +55,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('16 bit (64k level) grayscale', (t: TestContext) => {
+	await it('16 bit (64k level) grayscale', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi0g16.png'));
 		const png = new PngDecoder(image);
 
@@ -67,7 +67,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('3x8 bits rgb color', (t: TestContext) => {
+	await it('3x8 bits rgb color', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi2c08.png'));
 		const png = new PngDecoder(image);
 
@@ -79,7 +79,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('3x16 bits rgb color', (t: TestContext) => {
+	await it('3x16 bits rgb color', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi2c16.png'));
 		const png = new PngDecoder(image);
 
@@ -91,7 +91,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('1 bit (2 color) paletted', (t: TestContext) => {
+	await it('1 bit (2 color) paletted', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi3p01.png'));
 		const png = new PngDecoder(image);
 
@@ -103,7 +103,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('2 bit (4 color) paletted', (t: TestContext) => {
+	await it('2 bit (4 color) paletted', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi3p02.png'));
 		const png = new PngDecoder(image);
 
@@ -115,7 +115,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('4 bit (16 color) paletted', (t: TestContext) => {
+	await it('4 bit (16 color) paletted', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi3p04.png'));
 		const png = new PngDecoder(image);
 
@@ -127,7 +127,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('8 bit (256 color) paletted', (t: TestContext) => {
+	await it('8 bit (256 color) paletted', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi3p08.png'));
 		const png = new PngDecoder(image);
 
@@ -139,7 +139,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('8 bit grayscale + 8 bit alpha-channel', (t: TestContext) => {
+	await it('8 bit grayscale + 8 bit alpha-channel', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi4a08.png'));
 		const png = new PngDecoder(image);
 
@@ -151,7 +151,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('16 bit grayscale + 16 bit alpha-channel', (t: TestContext) => {
+	await it('16 bit grayscale + 16 bit alpha-channel', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi4a16.png'));
 		const png = new PngDecoder(image);
 
@@ -163,7 +163,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('3x8 bits rgb color + 8 bit alpha-channel', (t: TestContext) => {
+	await it('3x8 bits rgb color + 8 bit alpha-channel', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi6a08.png'));
 		const png = new PngDecoder(image);
 
@@ -175,7 +175,7 @@ describe('Interlacing', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('3x16 bits rgb color + 16 bit alpha-channel', (t: TestContext) => {
+	await it('3x16 bits rgb color + 16 bit alpha-channel', (t: TestContext) => {
 		const image = fs.readFileSync(path.join(testdataDir, 'interlacing', 'basi6a16.png'));
 		const png = new PngDecoder(image);
 

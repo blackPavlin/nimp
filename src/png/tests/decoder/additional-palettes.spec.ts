@@ -6,8 +6,8 @@ import { COLOR_TYPE } from '../../constants.js';
 
 const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
-describe('Additional palettes', () => {
-	it('six-cube palette-chunk in true-color image', (t: TestContext) => {
+await describe('Additional palettes', async () => {
+	await it('six-cube palette-chunk in true-color image', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'pp0n2c16.png'),
 		);
@@ -21,7 +21,7 @@ describe('Additional palettes', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('six-cube palette-chunk in true-color+alpha image', (t: TestContext) => {
+	await it('six-cube palette-chunk in true-color+alpha image', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'pp0n6a08.png'),
 		);
@@ -35,7 +35,7 @@ describe('Additional palettes', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('six-cube suggested palette (1 byte) in grayscale image, 8 bit depth', (t: TestContext) => {
+	await it('six-cube suggested palette (1 byte) in grayscale image, 8 bit depth', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'ps1n0g08.png'),
 		);
@@ -50,7 +50,7 @@ describe('Additional palettes', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('six-cube suggested palette (1 byte) in true-color image, 16 bit depth', (t: TestContext) => {
+	await it('six-cube suggested palette (1 byte) in true-color image, 16 bit depth', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'ps1n2c16.png'),
 		);
@@ -64,7 +64,7 @@ describe('Additional palettes', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('six-cube suggested palette (2 bytes) in grayscale image, 8 bit depth', (t: TestContext) => {
+	await it('six-cube suggested palette (2 bytes) in grayscale image, 8 bit depth', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'ps2n0g08.png'),
 		);
@@ -79,7 +79,7 @@ describe('Additional palettes', () => {
 		t.assert.snapshot(png.bitmap);
 	});
 
-	it('six-cube suggested palette (2 bytes) in true-color image', (t: TestContext) => {
+	await it('six-cube suggested palette (2 bytes) in true-color image', (t: TestContext) => {
 		const image = fs.readFileSync(
 			path.join(testdataDir, 'additional-palettes', 'ps2n2c16.png'),
 		);
