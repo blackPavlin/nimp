@@ -13,7 +13,8 @@
     "test:update": "tsc && node --import ./tests/setup.mjs --test --test-update-snapshots ./dist/**/*.spec.js",
     "lint": "tsc --noEmit && eslint ./src/**/*.ts",
     "lint:fix": "eslint ./src/**/*.ts --fix",
-    "benchmark": "tsc && node ./dist/png/benchmarks/decoder/index.bench.js"
+    "benchmark:nimp": "tsc && node ./dist/png/benchmarks/decoder/index.bench.js",
+    "benchmark:pngjs": "tsc && node ./dist/png/benchmarks/decoder/pngjs.bench.js"
   },
   "keywords": [
     "png",

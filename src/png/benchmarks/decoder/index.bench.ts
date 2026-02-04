@@ -1,5 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Benchmark from 'benchmark';
 import { PngDecoder } from '../../decoder.js';
 
@@ -35,39 +35,41 @@ import { PngDecoder } from '../../decoder.js';
 // basi6a08 x 15,069 ops/sec ±0.52% (99 runs sampled)
 // basi6a16 x 8,979 ops/sec ±0.34% (95 runs sampled)
 
+const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
+
 // No-Interlacing
-const basn0g01 = fs.readFileSync(path.join(import.meta.dirname, './images/basn0g01.png'));
-const basn0g02 = fs.readFileSync(path.join(import.meta.dirname, './images/basn0g02.png'));
-const basn0g04 = fs.readFileSync(path.join(import.meta.dirname, './images/basn0g04.png'));
-const basn0g08 = fs.readFileSync(path.join(import.meta.dirname, './images/basn0g08.png'));
-const basn0g16 = fs.readFileSync(path.join(import.meta.dirname, './images/basn0g16.png'));
-const basn2c08 = fs.readFileSync(path.join(import.meta.dirname, './images/basn2c08.png'));
-const basn2c16 = fs.readFileSync(path.join(import.meta.dirname, './images/basn2c16.png'));
-const basn3p01 = fs.readFileSync(path.join(import.meta.dirname, './images/basn3p01.png'));
-const basn3p02 = fs.readFileSync(path.join(import.meta.dirname, './images/basn3p02.png'));
-const basn3p04 = fs.readFileSync(path.join(import.meta.dirname, './images/basn3p04.png'));
-const basn3p08 = fs.readFileSync(path.join(import.meta.dirname, './images/basn3p08.png'));
-const basn4a08 = fs.readFileSync(path.join(import.meta.dirname, './images/basn4a08.png'));
-const basn4a16 = fs.readFileSync(path.join(import.meta.dirname, './images/basn4a16.png'));
-const basn6a08 = fs.readFileSync(path.join(import.meta.dirname, './images/basn6a08.png'));
-const basn6a16 = fs.readFileSync(path.join(import.meta.dirname, './images/basn6a16.png'));
+const basn0g01 = readFileSync(join(testdataDir, 'basic-formats', 'basn0g01.png'));
+const basn0g02 = readFileSync(join(testdataDir, 'basic-formats', 'basn0g02.png'));
+const basn0g04 = readFileSync(join(testdataDir, 'basic-formats', 'basn0g04.png'));
+const basn0g08 = readFileSync(join(testdataDir, 'basic-formats', 'basn0g08.png'));
+const basn0g16 = readFileSync(join(testdataDir, 'basic-formats', 'basn0g16.png'));
+const basn2c08 = readFileSync(join(testdataDir, 'basic-formats', 'basn2c08.png'));
+const basn2c16 = readFileSync(join(testdataDir, 'basic-formats', 'basn2c16.png'));
+const basn3p01 = readFileSync(join(testdataDir, 'basic-formats', 'basn3p01.png'));
+const basn3p02 = readFileSync(join(testdataDir, 'basic-formats', 'basn3p02.png'));
+const basn3p04 = readFileSync(join(testdataDir, 'basic-formats', 'basn3p04.png'));
+const basn3p08 = readFileSync(join(testdataDir, 'basic-formats', 'basn3p08.png'));
+const basn4a08 = readFileSync(join(testdataDir, 'basic-formats', 'basn4a08.png'));
+const basn4a16 = readFileSync(join(testdataDir, 'basic-formats', 'basn4a16.png'));
+const basn6a08 = readFileSync(join(testdataDir, 'basic-formats', 'basn6a08.png'));
+const basn6a16 = readFileSync(join(testdataDir, 'basic-formats', 'basn6a16.png'));
 
 // Interlacing
-const basi0g01 = fs.readFileSync(path.join(import.meta.dirname, './images/basi0g01.png'));
-const basi0g02 = fs.readFileSync(path.join(import.meta.dirname, './images/basi0g02.png'));
-const basi0g04 = fs.readFileSync(path.join(import.meta.dirname, './images/basi0g04.png'));
-const basi0g08 = fs.readFileSync(path.join(import.meta.dirname, './images/basi0g08.png'));
-const basi0g16 = fs.readFileSync(path.join(import.meta.dirname, './images/basi0g16.png'));
-const basi2c08 = fs.readFileSync(path.join(import.meta.dirname, './images/basi2c08.png'));
-const basi2c16 = fs.readFileSync(path.join(import.meta.dirname, './images/basi2c16.png'));
-const basi3p01 = fs.readFileSync(path.join(import.meta.dirname, './images/basi3p01.png'));
-const basi3p02 = fs.readFileSync(path.join(import.meta.dirname, './images/basi3p02.png'));
-const basi3p04 = fs.readFileSync(path.join(import.meta.dirname, './images/basi3p04.png'));
-const basi3p08 = fs.readFileSync(path.join(import.meta.dirname, './images/basi3p08.png'));
-const basi4a08 = fs.readFileSync(path.join(import.meta.dirname, './images/basi4a08.png'));
-const basi4a16 = fs.readFileSync(path.join(import.meta.dirname, './images/basi4a16.png'));
-const basi6a08 = fs.readFileSync(path.join(import.meta.dirname, './images/basi6a08.png'));
-const basi6a16 = fs.readFileSync(path.join(import.meta.dirname, './images/basi6a16.png'));
+const basi0g01 = readFileSync(join(testdataDir, 'interlacing', 'basi0g01.png'));
+const basi0g02 = readFileSync(join(testdataDir, 'interlacing', 'basi0g02.png'));
+const basi0g04 = readFileSync(join(testdataDir, 'interlacing', 'basi0g04.png'));
+const basi0g08 = readFileSync(join(testdataDir, 'interlacing', 'basi0g08.png'));
+const basi0g16 = readFileSync(join(testdataDir, 'interlacing', 'basi0g16.png'));
+const basi2c08 = readFileSync(join(testdataDir, 'interlacing', 'basi2c08.png'));
+const basi2c16 = readFileSync(join(testdataDir, 'interlacing', 'basi2c16.png'));
+const basi3p01 = readFileSync(join(testdataDir, 'interlacing', 'basi3p01.png'));
+const basi3p02 = readFileSync(join(testdataDir, 'interlacing', 'basi3p02.png'));
+const basi3p04 = readFileSync(join(testdataDir, 'interlacing', 'basi3p04.png'));
+const basi3p08 = readFileSync(join(testdataDir, 'interlacing', 'basi3p08.png'));
+const basi4a08 = readFileSync(join(testdataDir, 'interlacing', 'basi4a08.png'));
+const basi4a16 = readFileSync(join(testdataDir, 'interlacing', 'basi4a16.png'));
+const basi6a08 = readFileSync(join(testdataDir, 'interlacing', 'basi6a08.png'));
+const basi6a16 = readFileSync(join(testdataDir, 'interlacing', 'basi6a16.png'));
 
 const suite = new Benchmark.Suite('PngDecoder');
 
