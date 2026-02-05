@@ -1,14 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it, TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, type TestContext } from 'node:test';
 import { PngDecoder } from '../../decoder.js';
 import { COLOR_TYPE } from '../../constants.js';
 
-const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
+const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
 await describe('Background colors', async () => {
 	await it('8 bit grayscale, alpha, no background chunk, interlaced', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgai4a08.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgai4a08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 8);
@@ -19,7 +19,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('16 bit grayscale, alpha, no background chunk, interlaced', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgai4a16.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgai4a16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 16);
@@ -30,7 +30,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('3x8 bits rgb color, alpha, no background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgan6a08.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgan6a08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 8);
@@ -41,7 +41,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('3x16 bits rgb color, alpha, no background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgan6a16.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgan6a16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 16);
@@ -52,7 +52,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('8 bit grayscale, alpha, black background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgbn4a08.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgbn4a08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 8);
@@ -63,7 +63,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('16 bit grayscale, alpha, gray background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bggn4a16.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bggn4a16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 16);
@@ -74,7 +74,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('3x8 bits rgb color, alpha, white background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgwn6a08.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgwn6a08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 8);
@@ -85,7 +85,7 @@ await describe('Background colors', async () => {
 	});
 
 	await it('3x16 bits rgb color, alpha, yellow background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'background-colors', 'bgyn6a16.png'));
+		const image = readFileSync(join(testdataDir, 'background-colors', 'bgyn6a16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.bitDepth, 16);

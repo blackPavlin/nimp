@@ -1,14 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it, TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, type TestContext } from 'node:test';
 import { PngDecoder } from '../../decoder.js';
 import { COLOR_TYPE } from '../../constants.js';
 
-const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
+const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
 await describe('Transparency', async () => {
 	await it('transparent, black background chunk, 4 bit depth', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbbn0g04.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbbn0g04.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -20,7 +20,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, blue background chunk, 16 bit depth', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbbn2c16.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbbn2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -32,7 +32,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, black background chunk, 8 bit depth', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbbn3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbbn3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -44,7 +44,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, green background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbgn2c16.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbgn2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -56,7 +56,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, light-gray background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbgn3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbgn3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -68,7 +68,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, red background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbrn2c08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbrn2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -80,7 +80,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, white background chunk, bitdepth 16', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbwn0g16.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbwn0g16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -92,7 +92,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, white background chunk, bitdepth 8', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbwn3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbwn3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -104,7 +104,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('transparent, yellow background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tbyn3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tbyn3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -116,7 +116,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('not transparent for reference (logo on gray), Grayscale', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tp0n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tp0n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -128,7 +128,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('not transparent for reference (logo on gray), TrueColor', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tp0n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tp0n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -140,7 +140,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('not transparent for reference (logo on gray), IndexedColor', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tp0n3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tp0n3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -152,7 +152,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('mransparent, but no background chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tp1n3p08.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tp1n3p08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -164,7 +164,7 @@ await describe('Transparency', async () => {
 	});
 
 	await it('multiple levels of transparency, 3 entries', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'transparency', 'tm3n3p02.png'));
+		const image = readFileSync(join(testdataDir, 'transparency', 'tm3n3p02.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);

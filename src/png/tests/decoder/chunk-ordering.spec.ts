@@ -1,14 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it, TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, type TestContext } from 'node:test';
 import { PngDecoder } from '../../decoder.js';
 import { COLOR_TYPE } from '../../constants.js';
 
-const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
+const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
 await describe('Chunk ordering', async () => {
 	await it('grayscale mother image with 1 idat-chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi1n0g16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi1n0g16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -20,7 +20,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('color mother image with 1 idat-chunk', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi1n2c16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi1n2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -32,7 +32,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('grayscale image with 2 idat-chunks', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi2n0g16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi2n0g16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -44,7 +44,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('Color image with 2 idat-chunks', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi2n2c16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi2n2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -56,7 +56,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('Grayscale image with 4 unequal sized idat-chunks', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi4n0g16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi4n0g16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -68,7 +68,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('Color image with 4 unequal sized idat-chunks', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi4n2c16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi4n2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -80,7 +80,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('Grayscale image with all idat-chunks length one', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi9n0g16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi9n0g16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -92,7 +92,7 @@ await describe('Chunk ordering', async () => {
 	});
 
 	await it('Color image with all idat-chunks length one', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'chunk-ordering', 'oi9n2c16.png'));
+		const image = readFileSync(join(testdataDir, 'chunk-ordering', 'oi9n2c16.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);

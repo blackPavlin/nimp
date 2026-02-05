@@ -1,14 +1,14 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { describe, it, TestContext } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, type TestContext } from 'node:test';
 import { PngDecoder } from '../../decoder.js';
 import { COLOR_TYPE } from '../../constants.js';
 
-const testdataDir = path.join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
+const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
 await describe('Image filtering', async () => {
 	await it('grayscale, no interlacing, filter-type 0', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f00n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f00n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -20,7 +20,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('color, no interlacing, filter-type 0', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f00n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f00n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -32,7 +32,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('grayscale, no interlacing, filter-type 1', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f01n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f01n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -44,7 +44,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('color, no interlacing, filter-type 1', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f01n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f01n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -56,7 +56,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('grayscale, no interlacing, filter-type 2', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f02n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f02n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -68,7 +68,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('color, no interlacing, filter-type 2', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f02n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f02n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -80,7 +80,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('grayscale, no interlacing, filter-type 3', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f03n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f03n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -92,7 +92,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('color, no interlacing, filter-type 3', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f03n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f03n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -104,7 +104,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('grayscale, no interlacing, filter-type 4', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f04n0g08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f04n0g08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -116,7 +116,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('color, no interlacing, filter-type 4', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f04n2c08.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f04n2c08.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
@@ -128,7 +128,7 @@ await describe('Image filtering', async () => {
 	});
 
 	await it('bit-depth 4, filter changing per scanline', (t: TestContext) => {
-		const image = fs.readFileSync(path.join(testdataDir, 'image-fitlering', 'f99n0g04.png'));
+		const image = readFileSync(join(testdataDir, 'image-fitlering', 'f99n0g04.png'));
 		const png = new PngDecoder(image);
 
 		t.assert.strictEqual(png.width, 32);
