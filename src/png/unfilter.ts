@@ -29,43 +29,43 @@ export function unfilter(
 		const line = buffer.subarray(offset + 1, offset + bytesPerLine);
 
 		switch (buffer.readUInt8(offset)) {
-		case FILTER_TYPE.None:
-			// No-op
-			break;
-		case FILTER_TYPE.Sub:
-			for (let i = bytesPerPixel; i < line.length; i += 1) {
-				line[i] += line[i - bytesPerPixel];
-			}
-			break;
-		case FILTER_TYPE.Up:
-			for (let i = 0; i < line.length; i += 1) {
-				line[i] += previousLine[i];
-			}
-			break;
-		case FILTER_TYPE.Average:
-			for (let i = 0; i < bytesPerPixel; i += 1) {
-				line[i] += previousLine[i] >> 1;
-			}
+			case FILTER_TYPE.None:
+				// No-op
+				break;
+			case FILTER_TYPE.Sub:
+				for (let i = bytesPerPixel; i < line.length; i += 1) {
+					line[i] += line[i - bytesPerPixel];
+				}
+				break;
+			case FILTER_TYPE.Up:
+				for (let i = 0; i < line.length; i += 1) {
+					line[i] += previousLine[i];
+				}
+				break;
+			case FILTER_TYPE.Average:
+				for (let i = 0; i < bytesPerPixel; i += 1) {
+					line[i] += previousLine[i] >> 1;
+				}
 
-			for (let i = bytesPerPixel; i < line.length; i += 1) {
-				line[i] += (line[i - bytesPerPixel] + previousLine[i]) >> 1;
-			}
-			break;
-		case FILTER_TYPE.Paeth:
-			for (let i = 0; i < bytesPerPixel; i += 1) {
-				line[i] += previousLine[i];
-			}
+				for (let i = bytesPerPixel; i < line.length; i += 1) {
+					line[i] += (line[i - bytesPerPixel] + previousLine[i]) >> 1;
+				}
+				break;
+			case FILTER_TYPE.Paeth:
+				for (let i = 0; i < bytesPerPixel; i += 1) {
+					line[i] += previousLine[i];
+				}
 
-			for (let i = bytesPerPixel; i < line.length; i += 1) {
-				line[i] += paethPredictor(
-					line[i - bytesPerPixel],
-					previousLine[i],
-					previousLine[i - bytesPerPixel],
-				);
-			}
-			break;
-		default:
-			throw new Error('Bad filter type');
+				for (let i = bytesPerPixel; i < line.length; i += 1) {
+					line[i] += paethPredictor(
+						line[i - bytesPerPixel],
+						previousLine[i],
+						previousLine[i - bytesPerPixel],
+					);
+				}
+				break;
+			default:
+				throw new Error('Bad filter type');
 		}
 
 		lines[y] = line;

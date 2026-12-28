@@ -224,9 +224,7 @@ await describe('Ancillary chunks', async (): Promise<void> => {
 
 	await describe('Exif chunk', async (): Promise<void> => {
 		await it.skip('chunk with jpeg exif data', () => {
-			const image = readFileSync(
-				join(testdataDir, 'ancillary-chunks', 'exif2c08.png'),
-			);
+			const image = readFileSync(join(testdataDir, 'ancillary-chunks', 'exif2c08.png'));
 			new PngDecoder(image);
 		});
 	});

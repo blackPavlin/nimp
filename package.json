@@ -1,20 +1,35 @@
 {
   "name": "nimp",
   "version": "0.0.1",
-  "description": "Nodejs image manipulation package",
-  "main": "dist/index.js",
+  "description": "Node.js image manipulation package",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
-    "dist/**/*"
+    "dist"
   ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
-    "build": "tsc",
-    "test": "tsc && node --import ./tests/setup.mjs --test ./dist/**/*.spec.js",
-    "test:update": "tsc && node --import ./tests/setup.mjs --test --test-update-snapshots ./dist/**/*.spec.js",
-    "lint": "tsc --noEmit && eslint ./src/**/*.ts",
-    "lint:fix": "eslint ./src/**/*.ts --fix",
-    "benchmark:nimp": "tsc && node ./dist/png/benchmarks/decoder/index.bench.js",
-    "benchmark:pngjs": "tsc && node ./dist/png/benchmarks/decoder/pngjs.bench.js"
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "test": "npm run clean && tsc && node --import ./tests/setup.mjs --test \"dist/**/*.spec.js\"",
+    "test:update": "npm run clean && tsc && node --import ./tests/setup.mjs --test --test-update-snapshots \"dist/**/*.spec.js\"",
+    "test:coverage": "npm run clean && tsc && node --import ./tests/setup.mjs --test --experimental-test-coverage --test-coverage-include=\"dist/png/**\" --test-coverage-exclude=\"dist/png/tests/**\" --test-coverage-exclude=\"dist/png/benchmarks/**\" \"dist/**/*.spec.js\"",
+    "lint": "tsc --noEmit && eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "benchmark": "npm run clean && tsc && node ./dist/png/benchmarks/decoder/index.bench.js",
+    "prepack": "npm run build"
   },
   "keywords": [
     "png",
@@ -29,27 +44,15 @@
     "url": "https://github.com/blackPavlin/nimp.git"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
-    "@types/benchmark": "^2.1.5",
-    "@types/node": "^25.0.3",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
-    "benchmark": "^2.1.4",
-    "eslint": "^9.39.2",
-    "husky": "^9.1.6",
-    "lint-staged": "^15.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "tinybench": "^6.2.6",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.53.0"
-  },
-  "lint-staged": {
-    "*.ts": [
-      "npm run lint",
-      "npm run test"
-    ]
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
+    "typescript-eslint": "^8.77.0"
   }
 }

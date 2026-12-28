@@ -1,6 +1,14 @@
 import { Buffer } from 'node:buffer';
 import { crc32, inflateSync } from 'node:zlib';
-import { PNG_SIGNATURE, CHUNK_TYPE, COLOR_TYPE, INTERLACE, GAMMA_FACTOR, CHROMATICITIES_FACTOR, Interlacing } from './constants.js';
+import {
+	PNG_SIGNATURE,
+	CHUNK_TYPE,
+	COLOR_TYPE,
+	INTERLACE,
+	GAMMA_FACTOR,
+	CHROMATICITIES_FACTOR,
+	Interlacing,
+} from './constants.js';
 import type {
 	BitDepth,
 	Channels,
@@ -23,70 +31,70 @@ export class PngDecoder {
 
 		for (let offset = PNG_SIGNATURE.length; offset < buffer.length; offset += 4) {
 			const length = buffer.readUInt32BE(offset);
-			const type = buffer.readUInt32BE(offset += 4);
+			const type = buffer.readUInt32BE((offset += 4));
 
 			offset += 4;
 
 			switch (type) {
-			case CHUNK_TYPE.IHDR:
-				this.parseIHDR(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.PLTE:
-				this.parsePLTE(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.tRNS:
-				this.parsetRNS(buffer, offset, length);
-				break;	
-			case CHUNK_TYPE.IDAT:
-				this.parseIDAT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.IEND:
-				this.parseIEND(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.cHRM:
-				this.parsecHRM(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.gAMA:
-				this.parsegAMA(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.iCCP:
-				this.parseiCCP(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.sBIT:
-				this.parsesBIT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.sRGB:
-				this.parsesRGB(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.bKGD:
-				this.parsebKGD(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.hIST:
-				this.parsehIST(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.pHYs:
-				this.parsepHYS(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.sPLT:
-				this.parsesPLT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.tEXt:
-				this.parsetEXT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.zTXt:
-				this.parsezTXT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.iTXt:
-				this.parseiTXT(buffer, offset, length);
-				break;
-			case CHUNK_TYPE.tIME:
-				this.parsetIME(buffer, offset, length);
-				break;
+				case CHUNK_TYPE.IHDR:
+					this.parseIHDR(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.PLTE:
+					this.parsePLTE(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.tRNS:
+					this.parsetRNS(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.IDAT:
+					this.parseIDAT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.IEND:
+					this.parseIEND(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.cHRM:
+					this.parsecHRM(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.gAMA:
+					this.parsegAMA(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.iCCP:
+					this.parseiCCP(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.sBIT:
+					this.parsesBIT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.sRGB:
+					this.parsesRGB(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.bKGD:
+					this.parsebKGD(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.hIST:
+					this.parsehIST(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.pHYs:
+					this.parsepHYS(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.sPLT:
+					this.parsesPLT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.tEXt:
+					this.parsetEXT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.zTXt:
+					this.parsezTXT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.iTXt:
+					this.parseiTXT(buffer, offset, length);
+					break;
+				case CHUNK_TYPE.tIME:
+					this.parsetIME(buffer, offset, length);
+					break;
 			}
 
 			offset -= 4;
 
-			const chunk = buffer.subarray(offset, offset += 4 + length);
+			const chunk = buffer.subarray(offset, (offset += 4 + length));
 			const checksum = buffer.readUInt32BE(offset);
 
 			if (!PngDecoder.verifyChecksum(chunk, checksum)) {
@@ -164,7 +172,7 @@ export class PngDecoder {
 			for (let x = 0; x < bytesPerRow; x += 4) {
 				const d = dBase + x * p.xFactor;
 
-				image.copy(this.bitmap, d, s, s += 4);
+				image.copy(this.bitmap, d, s, (s += 4));
 			}
 		}
 	}
@@ -239,53 +247,56 @@ export class PngDecoder {
 		this.height = buffer.readUInt32BE(offset + 4);
 
 		if (this.width === 0 || this.height === 0) {
-			throw new Error('non-positive dimension')
+			throw new Error('non-positive dimension');
 		}
 
 		const bitDepth = buffer.readUInt8(offset + 8);
-		const colorType = buffer.readUInt8(offset + 9)
+		const colorType = buffer.readUInt8(offset + 9);
 
 		switch (colorType) {
-		case COLOR_TYPE.Grayscale:
-			if (
-				bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 &&
-				bitDepth !== 8 && bitDepth !== 16
-			) {
-				throw new Error('invalid color type and bit depth');
-			}
+			case COLOR_TYPE.Grayscale:
+				if (
+					bitDepth !== 1 &&
+					bitDepth !== 2 &&
+					bitDepth !== 4 &&
+					bitDepth !== 8 &&
+					bitDepth !== 16
+				) {
+					throw new Error('invalid color type and bit depth');
+				}
 
-			this.channels = 1
-			break;
-		case COLOR_TYPE.TrueColor:
-			if (bitDepth !== 8 && bitDepth !== 16) {
-				throw new Error('invalid color type and bit depth');
-			}
+				this.channels = 1;
+				break;
+			case COLOR_TYPE.TrueColor:
+				if (bitDepth !== 8 && bitDepth !== 16) {
+					throw new Error('invalid color type and bit depth');
+				}
 
-			this.channels = 3;
-			break;
-		case COLOR_TYPE.IndexedColor:
-			if (bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 && bitDepth !== 8) {
-				throw new Error('invalid color type and bit depth');
-			}
+				this.channels = 3;
+				break;
+			case COLOR_TYPE.IndexedColor:
+				if (bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 && bitDepth !== 8) {
+					throw new Error('invalid color type and bit depth');
+				}
 
-			this.channels = 1;
-			break;
-		case COLOR_TYPE.GrayscaleAlpha:
-			if (bitDepth !== 8 && bitDepth !== 16) {
-				throw new Error('invalid color type and bit depth');
-			}
+				this.channels = 1;
+				break;
+			case COLOR_TYPE.GrayscaleAlpha:
+				if (bitDepth !== 8 && bitDepth !== 16) {
+					throw new Error('invalid color type and bit depth');
+				}
 
-			this.channels = 2;
-			break;
-		case COLOR_TYPE.TrueColorAlpha:
-			if (bitDepth !== 8 && bitDepth !== 16) {
-				throw new Error('invalid color type and bit depth');
-			}
+				this.channels = 2;
+				break;
+			case COLOR_TYPE.TrueColorAlpha:
+				if (bitDepth !== 8 && bitDepth !== 16) {
+					throw new Error('invalid color type and bit depth');
+				}
 
-			this.channels = 4;
-			break;
-		default:
-			throw new Error('invalid color type');
+				this.channels = 4;
+				break;
+			default:
+				throw new Error('invalid color type');
 		}
 
 		this.bitDepth = bitDepth;
@@ -313,60 +324,60 @@ export class PngDecoder {
 	 */
 	private parsetRNS(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
 		switch (this.colorType) {
-		case COLOR_TYPE.Grayscale:
-			if (length !== 2) {
-				throw new Error('invalid tRNS length');
-			}
+			case COLOR_TYPE.Grayscale:
+				if (length !== 2) {
+					throw new Error('invalid tRNS length');
+				}
 
-			this.transparent = [buffer.readUInt16BE(offset)];
+				this.transparent = [buffer.readUInt16BE(offset)];
 
-			switch (this.bitDepth) {
-			case 1:
-				this.transparent[0] *= 0xff;
+				switch (this.bitDepth) {
+					case 1:
+						this.transparent[0] *= 0xff;
+						break;
+					case 2:
+						this.transparent[0] *= 0x55;
+						break;
+					case 4:
+						this.transparent[0] *= 0x11;
+						break;
+					case 16:
+						this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
+						break;
+				}
 				break;
-			case 2:
-				this.transparent[0] *= 0x55;
+			case COLOR_TYPE.TrueColor:
+				if (length !== 6) {
+					throw new Error('invalid tRNS length');
+				}
+
+				this.transparent = [
+					buffer.readUInt16BE(offset + 0),
+					buffer.readUInt16BE(offset + 2),
+					buffer.readUInt16BE(offset + 4),
+				];
+
+				if (this.bitDepth === 16) {
+					this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
+					this.transparent[1] = (this.transparent[1] / 0x101 + 0.5) | 0;
+					this.transparent[2] = (this.transparent[2] / 0x101 + 0.5) | 0;
+				}
 				break;
-			case 4:
-				this.transparent[0] *= 0x11;
+			case COLOR_TYPE.IndexedColor:
+				if (!this.palette) {
+					throw new Error('missing palette');
+				}
+
+				if (length > 256 || length > this.palette.length) {
+					throw new Error('invalid tRNS length');
+				}
+
+				for (let i = 0; i < length; i += 1) {
+					this.palette[i][3] = buffer[offset + i];
+				}
 				break;
-			case 16:
-				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
-				break;
-			}
-			break;
-		case COLOR_TYPE.TrueColor:
-			if (length !== 6) {
-				throw new Error('invalid tRNS length');
-			}
-
-			this.transparent = [
-				buffer.readUInt16BE(offset + 0),
-				buffer.readUInt16BE(offset + 2),
-				buffer.readUInt16BE(offset + 4),
-			];
-
-			if (this.bitDepth === 16) {
-				this.transparent[0] = (this.transparent[0] / 0x101 + 0.5) | 0;
-				this.transparent[1] = (this.transparent[1] / 0x101 + 0.5) | 0;
-				this.transparent[2] = (this.transparent[2] / 0x101 + 0.5) | 0;
-			}
-			break;
-		case COLOR_TYPE.IndexedColor:
-			if (!this.palette) {
-				throw new Error('missing palette');
-			}
-
-			if (length > 256 || length > this.palette.length) {
-				throw new Error('invalid tRNS length');
-			}
-
-			for (let i = 0; i < length; i += 1) {
-				this.palette[i][3] = buffer[offset + i];
-			}
-			break;	
-		default:
-			throw new Error('tRNS, color type mismatch');
+			default:
+				throw new Error('tRNS, color type mismatch');
 		}
 	}
 
@@ -377,31 +388,33 @@ export class PngDecoder {
 		const paletteEntries = length / 3;
 
 		if (
-			length % 3 !== 0 || paletteEntries <= 0 ||
-			paletteEntries > 256 || paletteEntries > 1 << this.bitDepth
+			length % 3 !== 0 ||
+			paletteEntries <= 0 ||
+			paletteEntries > 256 ||
+			paletteEntries > 1 << this.bitDepth
 		) {
 			throw new Error('invalid PLTE length');
 		}
 
 		switch (this.colorType) {
-		case COLOR_TYPE.IndexedColor:
-			this.palette = new Array<Buffer<ArrayBuffer>>(paletteEntries);
+			case COLOR_TYPE.IndexedColor:
+				this.palette = new Array<Buffer<ArrayBuffer>>(paletteEntries);
 
-			for (let i = 0, k = 0; i < length; i += 3, k += 1) {
-				this.palette[k] = Buffer.from([
-					buffer[offset + i],
-					buffer[offset + i + 1],
-					buffer[offset + i + 2],
-					0xff,
-				]);
-			}
-			break;
-		case COLOR_TYPE.TrueColor:
-		case COLOR_TYPE.TrueColorAlpha:
-			// Ignore PLTE for color types TrueColor and TrueColorAlpha
-			break;	
-		default:
-			throw new Error('PLTE, color type mismatch');
+				for (let i = 0, k = 0; i < length; i += 3, k += 1) {
+					this.palette[k] = Buffer.from([
+						buffer[offset + i],
+						buffer[offset + i + 1],
+						buffer[offset + i + 2],
+						0xff,
+					]);
+				}
+				break;
+			case COLOR_TYPE.TrueColor:
+			case COLOR_TYPE.TrueColorAlpha:
+				// Ignore PLTE for color types TrueColor and TrueColorAlpha
+				break;
+			default:
+				throw new Error('PLTE, color type mismatch');
 		}
 	}
 
@@ -415,7 +428,7 @@ export class PngDecoder {
 	/**
 	 * @see https://www.w3.org/TR/PNG/#11IEND
 	 */
-	private parseIEND(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+	private parseIEND(_buffer: Buffer<ArrayBuffer>, _offset: number, length: number): void {
 		if (length !== 0) {
 			throw new Error('invalid IEND length');
 		}
@@ -517,30 +530,30 @@ export class PngDecoder {
 		const palette: [number, number, number, number, number][] = [];
 
 		switch (depth) {
-		case 8:
-			for (let i = separator + 2; i < chunk.length; i += 6) {
-				palette.push([
-					chunk.readUInt8(i + 0),
-					chunk.readUInt8(i + 1),
-					chunk.readUInt8(i + 2),
-					chunk.readUInt8(i + 3),
-					chunk.readUInt16BE(i + 4),
-				]);
-			}
-			break;
-		case 16:
-			for (let i = separator + 2; i < chunk.length; i += 10) {
-				palette.push([
-					chunk.readUInt16BE(i + 0),
-					chunk.readUInt16BE(i + 2),
-					chunk.readUInt16BE(i + 4),
-					chunk.readUInt16BE(i + 6),
-					chunk.readUInt16BE(i + 8),
-				]);
-			}
-			break;
-		default:
-			throw new Error('invalid sPLT depth');
+			case 8:
+				for (let i = separator + 2; i < chunk.length; i += 6) {
+					palette.push([
+						chunk.readUInt8(i + 0),
+						chunk.readUInt8(i + 1),
+						chunk.readUInt8(i + 2),
+						chunk.readUInt8(i + 3),
+						chunk.readUInt16BE(i + 4),
+					]);
+				}
+				break;
+			case 16:
+				for (let i = separator + 2; i < chunk.length; i += 10) {
+					palette.push([
+						chunk.readUInt16BE(i + 0),
+						chunk.readUInt16BE(i + 2),
+						chunk.readUInt16BE(i + 4),
+						chunk.readUInt16BE(i + 6),
+						chunk.readUInt16BE(i + 8),
+					]);
+				}
+				break;
+			default:
+				throw new Error('invalid sPLT depth');
 		}
 
 		this.suggestedPalette[name] = palette;
@@ -550,32 +563,44 @@ export class PngDecoder {
 	 * @see https://www.w3.org/TR/PNG/#11sBIT
 	 */
 	private parsesBIT(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
+		const expectedLengths = {
+			[COLOR_TYPE.Grayscale]: 1,
+			[COLOR_TYPE.TrueColor]: 3,
+			[COLOR_TYPE.IndexedColor]: 3,
+			[COLOR_TYPE.GrayscaleAlpha]: 2,
+			[COLOR_TYPE.TrueColorAlpha]: 4,
+		};
+
+		if (length !== expectedLengths[this.colorType]) {
+			throw new Error('invalid sBIT length');
+		}
+
 		const sBit = buffer.readUInt8(offset);
 
 		switch (this.colorType) {
-		case COLOR_TYPE.Grayscale:
-			this.significantBits = [sBit, sBit, sBit, this.bitDepth];
-			break;
-		case COLOR_TYPE.TrueColor:
-		case COLOR_TYPE.IndexedColor:
-			this.significantBits = [
-				sBit,
-				buffer.readUInt8(offset + 1),
-				buffer.readUInt8(offset + 2),
-				this.bitDepth,
-			];
-			break;
-		case COLOR_TYPE.GrayscaleAlpha:
-			this.significantBits = [sBit, sBit, sBit, buffer.readUInt8(offset + 1)];
-			break;
-		case COLOR_TYPE.TrueColorAlpha:
-			this.significantBits = [
-				sBit,
-				buffer.readUInt8(offset + 1),
-				buffer.readUInt8(offset + 2),
-				buffer.readUInt8(offset + 3),
-			];
-			break;	
+			case COLOR_TYPE.Grayscale:
+				this.significantBits = [sBit, sBit, sBit, this.bitDepth];
+				break;
+			case COLOR_TYPE.TrueColor:
+			case COLOR_TYPE.IndexedColor:
+				this.significantBits = [
+					sBit,
+					buffer.readUInt8(offset + 1),
+					buffer.readUInt8(offset + 2),
+					this.bitDepth,
+				];
+				break;
+			case COLOR_TYPE.GrayscaleAlpha:
+				this.significantBits = [sBit, sBit, sBit, buffer.readUInt8(offset + 1)];
+				break;
+			case COLOR_TYPE.TrueColorAlpha:
+				this.significantBits = [
+					sBit,
+					buffer.readUInt8(offset + 1),
+					buffer.readUInt8(offset + 2),
+					buffer.readUInt8(offset + 3),
+				];
+				break;
 		}
 	}
 
@@ -598,73 +623,85 @@ export class PngDecoder {
 	 * @see https://www.w3.org/TR/PNG/#11bKGD
 	 */
 	private parsebKGD(buffer: Buffer<ArrayBuffer>, offset: number, length: number): void {
-		switch (this.colorType) {
-		case COLOR_TYPE.Grayscale:
-		case COLOR_TYPE.GrayscaleAlpha:
-			this.background = [
-				buffer.readUInt16BE(offset),
-				buffer.readUInt16BE(offset),
-				buffer.readUInt16BE(offset),
-				0xff,
-			];
+		const expectedLengths = {
+			[COLOR_TYPE.Grayscale]: 2,
+			[COLOR_TYPE.TrueColor]: 6,
+			[COLOR_TYPE.IndexedColor]: 1,
+			[COLOR_TYPE.GrayscaleAlpha]: 2,
+			[COLOR_TYPE.TrueColorAlpha]: 6,
+		};
 
-			switch (this.bitDepth) {
-			case 1:
-				this.background[0] *= 0xff;
-				this.background[1] *= 0xff;
-				this.background[2] *= 0xff;
+		if (length !== expectedLengths[this.colorType]) {
+			throw new Error('invalid bKGD length');
+		}
+
+		switch (this.colorType) {
+			case COLOR_TYPE.Grayscale:
+			case COLOR_TYPE.GrayscaleAlpha:
+				this.background = [
+					buffer.readUInt16BE(offset),
+					buffer.readUInt16BE(offset),
+					buffer.readUInt16BE(offset),
+					0xff,
+				];
+
+				switch (this.bitDepth) {
+					case 1:
+						this.background[0] *= 0xff;
+						this.background[1] *= 0xff;
+						this.background[2] *= 0xff;
+						break;
+					case 2:
+						this.background[0] *= 0x55;
+						this.background[1] *= 0x55;
+						this.background[2] *= 0x55;
+						break;
+					case 4:
+						this.background[0] *= 0x11;
+						this.background[1] *= 0x11;
+						this.background[2] *= 0x11;
+						break;
+					case 8:
+						// No-op.
+						break;
+					case 16:
+						this.background[0] = (this.background[0] / 0x101 + 0.5) | 0;
+						this.background[1] = (this.background[1] / 0x101 + 0.5) | 0;
+						this.background[2] = (this.background[2] / 0x101 + 0.5) | 0;
+						break;
+					default:
+						throw new Error();
+				}
 				break;
-			case 2:
-				this.background[0] *= 0x55;
-				this.background[1] *= 0x55;
-				this.background[2] *= 0x55;
+			case COLOR_TYPE.TrueColor:
+			case COLOR_TYPE.TrueColorAlpha:
+				this.background = [
+					buffer.readUInt16BE(offset + 0),
+					buffer.readUInt16BE(offset + 2),
+					buffer.readUInt16BE(offset + 4),
+					0xff,
+				];
+
+				if (this.bitDepth === 16) {
+					this.background[0] = (this.background[0] / 0x101 + 0.5) | 0;
+					this.background[1] = (this.background[1] / 0x101 + 0.5) | 0;
+					this.background[2] = (this.background[2] / 0x101 + 0.5) | 0;
+				}
 				break;
-			case 4:
-				this.background[0] *= 0x11;
-				this.background[1] *= 0x11;
-				this.background[2] *= 0x11;
-				break;
-			case 8:
-				// No-op.
-				break;
-			case 16:
-				this.background[0] = (this.background[0] / 0x101 + 0.5) | 0;
-				this.background[1] = (this.background[1] / 0x101 + 0.5) | 0;
-				this.background[2] = (this.background[2] / 0x101 + 0.5) | 0;
+			case COLOR_TYPE.IndexedColor:
+				if (!this.palette) {
+					throw new Error('missing palette');
+				}
+
+				this.background = [
+					this.palette[buffer.readUInt8(offset)][0],
+					this.palette[buffer.readUInt8(offset)][1],
+					this.palette[buffer.readUInt8(offset)][2],
+					this.palette[buffer.readUInt8(offset)][3],
+				];
 				break;
 			default:
 				throw new Error();
-			}
-			break;
-		case COLOR_TYPE.TrueColor:
-		case COLOR_TYPE.TrueColorAlpha:
-			this.background = [
-				buffer.readUInt16BE(offset + 0),
-				buffer.readUInt16BE(offset + 2),
-				buffer.readUInt16BE(offset + 4),
-				0xff,
-			];
-
-			if (this.bitDepth === 16) {
-				this.background[0] = (this.background[0] / 0x101 + 0.5) | 0;
-				this.background[1] = (this.background[1] / 0x101 + 0.5) | 0;
-				this.background[2] = (this.background[2] / 0x101 + 0.5) | 0;
-			}
-			break;
-		case COLOR_TYPE.IndexedColor:
-			if (!this.palette) {
-				throw new Error('missing palette');
-			}
-
-			this.background = [
-				this.palette[buffer.readUInt8(offset)][0],
-				this.palette[buffer.readUInt8(offset)][1],
-				this.palette[buffer.readUInt8(offset)][2],
-				this.palette[buffer.readUInt8(offset)][3],
-			];
-			break;
-		default:
-			throw new Error();
 		}
 	}
 

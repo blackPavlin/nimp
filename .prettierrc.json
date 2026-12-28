@@ -1,0 +1,15 @@
+{
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "useTabs": true,
+  "overrides": [
+    {
+      "files": "*.{js,mjs,cjs,json,jsonc,yml,yaml,md}",
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { COLOR_TYPE } from '../../constants.js';
 const testdataDir = join(import.meta.dirname, '..', '..', '..', '..', 'tests', 'fixtures');
 
 await describe('Odd sizes', async () => {
-	await  describe('No interlacing', async () => {
+	await describe('No interlacing', async () => {
 		await it('1x1 paletted file', (t: TestContext) => {
 			const image = readFileSync(join(testdataDir, 'odd-sizes', 's01n3p01.png'));
 			const png = new PngDecoder(image);
@@ -235,6 +235,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 1);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('2x2 paletted file', (t: TestContext) => {
@@ -246,6 +247,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 1);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('3x3 paletted file', (t: TestContext) => {
@@ -257,6 +259,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 1);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('4x4 paletted file', (t: TestContext) => {
@@ -268,6 +271,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 1);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('5x5 paletted file', (t: TestContext) => {
@@ -279,6 +283,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 2);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('6x6 paletted file', (t: TestContext) => {
@@ -290,6 +295,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 2);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('7x7 paletted file', (t: TestContext) => {
@@ -301,6 +307,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 2);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('8x8 paletted file', (t: TestContext) => {
@@ -312,6 +319,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 2);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('9x9 paletted file', (t: TestContext) => {
@@ -323,6 +331,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 2);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('32x32 paletted file', (t: TestContext) => {
@@ -334,6 +343,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('33x33 paletted file', (t: TestContext) => {
@@ -345,6 +355,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('34x34 paletted file', (t: TestContext) => {
@@ -356,6 +367,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('35x35 paletted file', (t: TestContext) => {
@@ -367,6 +379,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('36x36 paletted file', (t: TestContext) => {
@@ -378,6 +391,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('37x37 paletted file', (t: TestContext) => {
@@ -389,6 +403,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('38x38 paletted file', (t: TestContext) => {
@@ -400,6 +415,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('39x39 paletted file', (t: TestContext) => {
@@ -411,6 +427,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 
 		await it('40x40 paletted file', (t: TestContext) => {
@@ -422,6 +439,7 @@ await describe('Odd sizes', async () => {
 			t.assert.strictEqual(png.bitDepth, 4);
 			t.assert.strictEqual(png.colorType, COLOR_TYPE.IndexedColor);
 			t.assert.strictEqual(png.bitmap.length, png.width * png.height * 4);
+			t.assert.snapshot(png.bitmap);
 		});
 	});
 });

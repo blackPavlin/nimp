@@ -1,28 +1,31 @@
 // @ts-check
-import { defineConfig } from 'eslint/config';
 import eslint from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-    eslint.configs.recommended,
-    tseslint.configs.strictTypeChecked,
-    tseslint.configs.stylisticTypeChecked,
-    {
-        languageOptions: {
-            parserOptions: {
-                projectService: true,
-            },
-            sourceType: 'module',
-        },
-        rules: {
-            'comma-dangle': ['error', 'always-multiline'],
-            'indent': ['error', 'tab'],
-            'quotes': ['error', 'single'],
-            'eol-last': ['error', 'always'],
-            '@typescript-eslint/no-unsafe-enum-comparison': 'off',
-        },
+  globalIgnores([
+    'node_modules/**',
+    'dist/**',
+    'coverage/**',
+    'tests/fixtures/**',
+    'tests/snapshots/**',
+  ]),
+  eslint.configs.recommended,
+  {
+    files: ['src/**/*.ts'],
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+      sourceType: 'module',
     },
-    {
-        ignores: ['node_modules', 'dist', "tests", 'eslint.config.mjs'],
+    rules: {
+      '@typescript-eslint/no-unsafe-enum-comparison': 'off',
     },
+  },
+  prettier,
 ]);

@@ -8,8 +8,8 @@ snapshot.setResolveSnapshotPath(generateSnapshotPath);
  * @returns {string} '/tmp/foo.test.cjs'
  */
 function generateSnapshotPath(testFilePath) {
-    const ext = extname(testFilePath);
-    const filename = basename(testFilePath, ext);
+  const ext = extname(testFilePath);
+  const filename = basename(testFilePath, ext);
 
-    return join(import.meta.dirname, 'snapshots' ,`${filename}.cjs`);
+  return join(import.meta.dirname, 'snapshots', `${filename}.cjs`);
 }

@@ -1,33 +1,70 @@
-# <div align="center">Nodejs image manipulation package</div>
+# Nimp
 
-[![License][repo_license_img]][repo_license_url]
+Node.js image manipulation package with a zero-dependency PNG decoder.
 
-## <div align="center">PNG</div>
+## Requirements
 
-Portable Network Graphics, is a ubiquitous, lossless image file format, based on the zlib compression format.
+- Node.js 22.13 or newer;
+- TypeScript 5.9 for development.
 
-## Decoder
-### Features:
-- Support 1, 2, 4, 8, 16 bit depth images;
-- Support greyscale, truecolour, indexed-colour, greyscale with alpha and truecolour with alpha images;
-- Support interlace method;
-- Support all ancillary chunks;
-- Full unit test coverage;
-- Typescript;
-- Zero dependency;
+## PNG decoder
 
-### Plans:
-- Add support streams;
-- Add support eXIf chunks;
+### Features
 
-## Encoder
-### Features:
-- Typescript;
+- 1, 2, 4, 8 and 16-bit images;
+- grayscale, truecolour, indexed-colour, grayscale with alpha and truecolour with alpha;
+- non-interlaced and Adam7-interlaced images;
+- ancillary chunks, except `eXIf`;
+- RGBA output;
+- TypeScript declarations;
+- no runtime dependencies.
 
-## References:
-- [PngSuite - the official set of PNG test images](http://www.schaik.com/pngsuite2011/pngsuite.html)
+### Usage
+
+```js
+import { readFile } from 'node:fs/promises';
+import { PngDecoder } from 'nimp';
+
+const png = new PngDecoder(await readFile('image.png'));
+
+console.log(png.width, png.height);
+console.log(png.bitmap); // RGBA bytes
+```
+
+### Planned
+
+- streaming decoding;
+- `eXIf` chunks;
+- encoder implementation.
+
+## Development
+
+```sh
+npm ci
+npm test
+npm run test:coverage
+npm run lint
+npm run format:check
+npm run build
+```
+
+Use `npm run format` and `npm run lint:fix` for automatic fixes. Run `npm run test:update` only after reviewing the intended snapshot changes.
+
+CI checks formatting, linting, tests, the production build and the npm package on Node.js 22, 24 and 26.
+
+### Benchmarks
+
+```sh
+npm run benchmark
+```
+
+Tinybench runs Nimp and `pngjs` on the same PngSuite fixtures, with warmup, latency and throughput statistics. Results depend on the Node.js version and hardware; compare implementations within the same run.
+
+## Test data
+
+- [PngSuite — the official set of PNG test images](https://www.schaik.com/pngsuite2011/pngsuite.html)
 - [Portable Network Graphics (PNG) Specification](https://www.w3.org/TR/png/)
 
-<!-- Repository -->
-[repo_license_img]: https://img.shields.io/github/license/blackPavlin/nimp?style=for-the-badge&logo=none
-[repo_license_url]: https://github.com/blackPavlin/nimp/blob/master/LICENSE
+## License
+
+[MIT](LICENSE)
